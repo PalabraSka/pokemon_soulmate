@@ -204,7 +204,12 @@ export function start_inline_edit(idx = -1) {
     state.pop_up_encounter_object = { ...state.runs[state.current_run_id].encounters[idx] };
   }
   render_encounters();
+
+  if (idx === -1 && encounters_div.lastElementChild) {
+    encounters_div.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 }
+
 
 export function cancel_inline_edit() {
   editing_idx = null;
