@@ -58,7 +58,7 @@ export function init_team_filter_listeners() {
     const clear_btn = document.createElement("button");
     clear_btn.type = "button";
     clear_btn.className = "filter_clear_btn";
-    clear_btn.textContent = "×";
+    clear_btn.textContent = "x";
     clear_btn.title = "Clear filter";
     clear_btn.style.display = "none";
     clear_btn.addEventListener("click", () => {
