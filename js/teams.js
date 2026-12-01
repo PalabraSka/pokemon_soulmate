@@ -18,30 +18,87 @@ const teams_filter_array = [
   document.getElementById("teams_filter_5")
 ];
 
-// Kept as a no-op so encounters.js doesn't break if it still calls update_teams()
-export function update_teams() {
-  render_teams();
-}
+const BATCH_SIZE = 24;
 
-export function build_filter_array() {
-  state.filters_array = [];
-  for (let i = 0; i < teams_filter_array.length; i++) {
-    const filter_pokemon = get_pokemon_data(teams_filter_array[i].value);
-    if (filter_pokemon && state.pokemon_pool.includes(filter_pokemon.index)) {
-      state.filters_array.push(filter_pokemon.index);
-    } else {
-      teams_filter_array[i].value = "";
-    }
-  }
+export function update_teams() {
+  refresh_filter_dropdown_options();
   render_teams();
 }
 
 /**
- * Generates all legal teams on the fly using bitmask backtracking.
- * Only considers alive encounters and prunes type conflicts immediately.
+ * Attaches live 'input' listeners to all team filter fields so filtering
+ * happens dynamically without needing a "Filter" button.
  */
+export function init_team_filter_listeners() {
+  teams_filter_array.forEach(input => {
+    if (!input) return;
+    input.addEventListener("input", () => {
+      sync_filters_from_inputs();
+    });
+  });
+}
+
+function sync_filters_from_inputs() {
+  state.filters_array = [];
+
+  for (const input of teams_filter_array) {
+    if (!input) continue;
+    const pkmn = get_pokemon_data(input.value);
+    if (pkmn && state.pokemon_pool.includes(pkmn.index)) {
+      if (!state.filters_array.includes(pkmn.index)) {
+        state.filters_array.push(pkmn.index);
+      }
+    }
+  }
+
+  refresh_filter_dropdown_options();
+  render_teams();
+}
+
+// Kept as an alias for backward compatibility
+export function build_filter_array() {
+  sync_filters_from_inputs();
+}
+
+/**
+ * Rebuilds `encounters_pokemons_datalist` so that any Pokémon already selected
+ * in a filter—along with its Soul-Link partner—is excluded from other filter dropdowns.
+ */
+export function refresh_filter_dropdown_options() {
+  const datalist = document.getElementById("encounters_pokemons_datalist");
+  const current_run = state.runs[state.current_run_id];
+  if (!datalist || !current_run) return;
+
+  // Build set of Pokémon indices to exclude (selected Pokémon + their linked partners)
+  const excluded_indices = new Set();
+  for (const selected_idx of state.filters_array) {
+    excluded_indices.add(selected_idx);
+    const enc = current_run.encounters.find(
+      e => e.alive && (e.pokemon_1 === selected_idx || e.pokemon_2 === selected_idx)
+    );
+    if (enc) {
+      excluded_indices.add(enc.pokemon_1);
+      excluded_indices.add(enc.pokemon_2);
+    }
+  }
+
+  datalist.innerHTML = "";
+  current_run.encounters.forEach(enc => {
+    if (!enc.alive) return;
+    [enc.pokemon_1, enc.pokemon_2].forEach(p_idx => {
+      if (excluded_indices.has(p_idx)) return;
+      const p = state.pokedex[p_idx];
+      if (!p) return;
+
+      const opt = document.createElement("option");
+      opt.value = p.name;
+      opt.dataset.icon = p.sprite;
+      datalist.appendChild(opt);
+    });
+  });
+}
+
 function generate_legal_teams(current_run) {
-  // 1. Map all unique types to bit positions (0..17)
   const type_to_bit = new Map();
   const get_type_bit = (type) => {
     if (!type) return 0;
@@ -51,7 +108,6 @@ function generate_legal_teams(current_run) {
     return type_to_bit.get(type);
   };
 
-  // 2. Build lightweight items only for ALIVE encounters
   const alive_pairs = [];
   current_run.encounters.forEach((enc, idx) => {
     if (!enc.alive) return;
@@ -59,8 +115,6 @@ function generate_legal_teams(current_run) {
     const p2 = state.pokedex[enc.pokemon_2];
     const bit1 = get_type_bit(p1.type1);
     const bit2 = get_type_bit(p2.type1);
-
-    // Skip if the pair itself shares a primary type
     if (bit1 & bit2) return;
 
     alive_pairs.push({
@@ -71,15 +125,13 @@ function generate_legal_teams(current_run) {
     });
   });
 
-  // 3. Determine which encounter indices are required by active filters
   const required_encounters = new Set();
   for (const required_pkmn of state.filters_array) {
     const match = alive_pairs.find(p => p.p1_idx === required_pkmn || p.p2_idx === required_pkmn);
-    if (!match) return []; // Filtered Pokémon is dead or missing -> 0 possible teams
+    if (!match) return [];
     required_encounters.add(match.idx);
   }
 
-  // 4. Backtracking search with immediate pruning
   const results = [];
   const current_team = [];
 
@@ -91,15 +143,11 @@ function generate_legal_teams(current_run) {
 
     for (let i = start_index; i < alive_pairs.length; i++) {
       const pair = alive_pairs[i];
-
-      // O(1) type conflict check: skip entire branch if any type overlaps
       if ((used_mask & pair.mask) !== 0) continue;
 
       current_team.push(pair.idx);
       const next_matched = matched_required_count + (required_encounters.has(pair.idx) ? 1 : 0);
-
       backtrack(i + 1, used_mask | pair.mask, next_matched);
-
       current_team.pop();
     }
   }
@@ -113,43 +161,93 @@ export function render_teams() {
   const current_run = state.runs[state.current_run_id];
   if (!current_run) return;
 
+  refresh_filter_dropdown_options();
   const legal_teams = generate_legal_teams(current_run);
-  if (legal_teams.length === 0) return;
 
+  const grouped = [[], [], [], [], [], []];
   for (const team of legal_teams) {
-    const container = document.createElement("div");
-    container.className = "team_";
+    grouped[team.length - 1].push(team);
+  }
 
-    const div_p1 = create_player_div("team_player_1", current_run.player_1);
-    const div_p2 = create_player_div("team_player_2", current_run.player_2);
+  grouped.forEach((teams_of_size, size_idx) => {
+    const container = teams_div_array[size_idx];
+    if (!container) return;
 
-    for (const enc_idx of team) {
-      const enc = current_run.encounters[enc_idx];
-      div_p1.appendChild(create_pokemon_img_div(state.pokedex[enc.pokemon_1]));
-      div_p2.appendChild(create_pokemon_img_div(state.pokedex[enc.pokemon_2]));
+    const heading = container.previousElementSibling;
+    if (heading && heading.tagName.startsWith("H")) {
+      const base_title = heading.dataset.baseTitle || heading.textContent.replace(/\s*\(\d+\)$/, "");
+      heading.dataset.baseTitle = base_title;
+      heading.textContent = `${base_title} (${teams_of_size.length})`;
     }
 
-    container.append(div_p1, div_p2);
-    teams_div_array[team.length - 1].appendChild(container);
+    if (teams_of_size.length === 0) {
+      container.innerHTML = `<p class="teams_empty_msg">No legal teams of ${size_idx + 1}</p>`;
+      return;
+    }
+
+    let rendered_count = 0;
+
+    const render_next_batch = () => {
+      const slice = teams_of_size.slice(rendered_count, rendered_count + BATCH_SIZE);
+      slice.forEach(team => {
+        container.appendChild(build_team_card(team, current_run));
+      });
+      rendered_count += slice.length;
+
+      const old_btn = container.querySelector(".btn_show_more_teams");
+      if (old_btn) old_btn.remove();
+
+      if (rendered_count < teams_of_size.length) {
+        const remaining = teams_of_size.length - rendered_count;
+        const btn_more = document.createElement("button");
+        btn_more.className = "btn_show_more_teams";
+        btn_more.textContent = `Show more (${remaining} left)`;
+        btn_more.onclick = render_next_batch;
+        container.appendChild(btn_more);
+      }
+    };
+
+    render_next_batch();
+  });
+}
+
+function build_team_card(team, current_run) {
+  const card = document.createElement("div");
+  card.className = "team_";
+
+  const labels_col = document.createElement("div");
+  labels_col.className = "team_labels_col";
+  labels_col.innerHTML = `
+    <span class="team_player_name">${current_run.player_1}</span>
+    <span class="team_link_divider">LINK</span>
+    <span class="team_player_name">${current_run.player_2}</span>
+  `;
+  card.appendChild(labels_col);
+
+  const pairs_row = document.createElement("div");
+  pairs_row.className = "team_pairs_row";
+
+  for (const enc_idx of team) {
+    const enc = current_run.encounters[enc_idx];
+    const p1 = state.pokedex[enc.pokemon_1];
+    const p2 = state.pokedex[enc.pokemon_2];
+
+    const pair_col = document.createElement("div");
+    pair_col.className = "team_pair_col";
+    pair_col.title = `${enc.location}${enc.name ? ` (${enc.name})` : ""}: ${p1.name} & ${p2.name}`;
+
+    pair_col.innerHTML = `
+      <div class="team_pokemon_slot">
+        <img src="${p1.sprite}" alt="${p1.name}" class="team_pokemon_div_img">
+      </div>
+      <div class="team_pair_connector"></div>
+      <div class="team_pokemon_slot">
+        <img src="${p2.sprite}" alt="${p2.name}" class="team_pokemon_div_img">
+      </div>
+    `;
+    pairs_row.appendChild(pair_col);
   }
-}
 
-function create_player_div(className, playerName) {
-  const div = document.createElement("div");
-  div.className = className;
-  const info = document.createElement("div");
-  info.className = "team_player_infos";
-  info.textContent = playerName;
-  div.appendChild(info);
-  return div;
-}
-
-function create_pokemon_img_div(pokemon) {
-  const div = document.createElement("div");
-  div.className = "team_pokemon_div";
-  const img = document.createElement("img");
-  img.src = pokemon.sprite;
-  img.className = "team_pokemon_div_img";
-  div.appendChild(img);
-  return div;
+  card.appendChild(pairs_row);
+  return card;
 }
