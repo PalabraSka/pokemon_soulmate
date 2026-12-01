@@ -40,11 +40,22 @@ export function init_team_filter_listeners() {
 
 function sync_filters_from_inputs() {
   state.filters_array = [];
+  const current_run = state.runs[state.current_run_id];
+  if (!current_run) return;
+
+  // Build set of all currently alive Pokémon indices
+  const alive_indices = new Set();
+  current_run.encounters.forEach(enc => {
+    if (enc.alive) {
+      alive_indices.add(enc.pokemon_1);
+      alive_indices.add(enc.pokemon_2);
+    }
+  });
 
   for (const input of teams_filter_array) {
     if (!input) continue;
     const pkmn = get_pokemon_data(input.value);
-    if (pkmn && state.pokemon_pool.includes(pkmn.index)) {
+    if (pkmn && alive_indices.has(pkmn.index)) {
       if (!state.filters_array.includes(pkmn.index)) {
         state.filters_array.push(pkmn.index);
       }
@@ -54,6 +65,7 @@ function sync_filters_from_inputs() {
   refresh_filter_dropdown_options();
   render_teams();
 }
+
 
 // Kept as an alias for backward compatibility
 export function build_filter_array() {
