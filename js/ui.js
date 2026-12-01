@@ -1,6 +1,5 @@
 import { state, run_template, GENERATIONS_ARRAY } from './state.js';
 import { save_data, fetch_pokedex } from './storage.js';
-import { get_generation_index } from './rules.js';
 import { render_encounters } from './encounters.js';
 import { render_teams } from './teams.js';
 import { get_generation_index, is_pokemon_dupe } from './rules.js';
