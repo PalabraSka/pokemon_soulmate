@@ -30,6 +30,7 @@ export function render_encounters() {
       [p1, p2].forEach(p => {
         const opt = document.createElement("option");
         opt.value = p.name;
+        opt.dataset.icon = p.sprite; // Mini sprite for team filter dropdowns
         encounters_pokemons_datalist.appendChild(opt);
         state.pokemon_pool.push(p.index);
       });
