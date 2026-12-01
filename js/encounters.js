@@ -174,6 +174,7 @@ function build_pokemon_editor_slot(slot_num, draft_enc) {
   });
 
   wrapper.append(preview_row, input);
+  attach_searchable_dropdown(input);
   return { element: wrapper, input };
 }
 
