@@ -185,15 +185,20 @@ export function render_teams() {
     const container = teams_div_array[size_idx];
     if (!container) return;
 
+    // Style the section heading right above each teams_div as "Teams of X (N) ───────"
     const heading = container.previousElementSibling;
     if (heading && heading.tagName.startsWith("H")) {
-      const base_title = heading.dataset.baseTitle || heading.textContent.replace(/\s*\(\d+\)$/, "");
+      const base_title = heading.dataset.baseTitle || heading.textContent.replace(/\s*\(\d+\)$/, "").trim();
       heading.dataset.baseTitle = base_title;
-      heading.textContent = `${base_title} (${teams_of_size.length})`;
+      heading.className = "teams_section_header";
+      heading.innerHTML = `
+        <span class="teams_section_title">${base_title} (${teams_of_size.length})</span>
+        <span class="teams_section_line"></span>
+      `;
     }
 
     if (teams_of_size.length === 0) {
-      container.innerHTML = `<p class="teams_empty_msg">No legal teams of ${size_idx + 1}</p>`;
+      container.innerHTML = `<p class="teams_empty_msg">None</p>`;
       return;
     }
 
@@ -227,6 +232,7 @@ function build_team_card(team, current_run) {
   const card = document.createElement("div");
   card.className = "team_";
 
+  // Left: Player names
   const labels_col = document.createElement("div");
   labels_col.className = "team_labels_col";
   labels_col.innerHTML = `
@@ -236,6 +242,7 @@ function build_team_card(team, current_run) {
   `;
   card.appendChild(labels_col);
 
+  // Center: Linked Pokémon pairs
   const pairs_row = document.createElement("div");
   pairs_row.className = "team_pairs_row";
 
@@ -259,7 +266,13 @@ function build_team_card(team, current_run) {
     `;
     pairs_row.appendChild(pair_col);
   }
-
   card.appendChild(pairs_row);
+
+  // Right: Reserved area for future team info (types, coverage, etc.)
+  const right_info = document.createElement("div");
+  right_info.className = "team_extra_info";
+  card.appendChild(right_info);
+
   return card;
 }
+
