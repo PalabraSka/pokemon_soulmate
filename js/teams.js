@@ -1,4 +1,4 @@
-import { state, TEAM_SIZE_MAX, TYPES_LOCATION, TYPES_FORMAT } from './state.js';
+import { state, TEAM_SIZE_MAX, SPRITE_UNKNOWN } from './state.js';
 import { get_pokemon_data } from './rules.js';
 import { analyze_player_defenses } from './type_chart.js';
 
