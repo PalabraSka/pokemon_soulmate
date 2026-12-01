@@ -3,6 +3,7 @@ import { save_data } from './storage.js';
 import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid, get_available_evolutions } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
 import { attach_searchable_dropdown } from './dropdown.js';
+import { load_datalist_pokedex } from './ui.js';
 
 const encounters_div = document.getElementById("encounters_div");
 const encounters_pokemons_datalist = document.getElementById("encounters_pokemons_datalist");
@@ -290,6 +291,8 @@ export function open_encounter_pop_up(idx = -1) {
 
 export function start_inline_edit(idx = -1) {
   editing_idx = idx;
+  load_datalist_pokedex(idx); // Refresh DUPE badges right before opening the editor!
+
   if (idx < 0) {
     state.pop_up_encounter_object = { ...encounter_template, pokemon_1: null, pokemon_2: null };
   } else {
