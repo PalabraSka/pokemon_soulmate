@@ -1,5 +1,6 @@
-import { state, TEAM_SIZE_MAX } from './state.js';
+import { state, TEAM_SIZE_MAX, TYPES_LOCATION, TYPES_FORMAT } from './state.js';
 import { get_pokemon_data } from './rules.js';
+import { analyze_player_defenses } from './type_chart.js';
 
 const teams_div_array = [
   document.getElementById("teams_div_1"),
@@ -247,10 +248,15 @@ function build_team_card(team, current_run) {
   const pairs_row = document.createElement("div");
   pairs_row.className = "team_pairs_row";
 
+  const p1_team = [];
+  const p2_team = [];
+
   for (const enc_idx of team) {
     const enc = current_run.encounters[enc_idx];
     const p1 = state.pokedex[enc.pokemon_1];
     const p2 = state.pokedex[enc.pokemon_2];
+    p1_team.push(p1);
+    p2_team.push(p2);
 
     const pair_col = document.createElement("div");
     pair_col.className = "team_pair_col";
@@ -269,11 +275,48 @@ function build_team_card(team, current_run) {
   }
   card.appendChild(pairs_row);
 
-  // Right: Reserved area for future team info (types, coverage, etc.)
+    // Right: Defensive Coverage Matrix adapted to the run's generation
   const right_info = document.createElement("div");
   right_info.className = "team_extra_info";
+
+  const { types, summary: p1_def } = analyze_player_defenses(p1_team, current_run.pokedex_key);
+  const { summary: p2_def } = analyze_player_defenses(p2_team, current_run.pokedex_key);
+
+  const matrix = document.createElement("div");
+  matrix.className = "type_matrix";
+  // Ajuste dynamiquement la grille à 15, 17 ou 18 colonnes selon la génération
+  matrix.style.gridTemplateColumns = `repeat(${types.length}, minmax(26px, 1fr))`;
+
+  for (const type of types) {
+    const col = document.createElement("div");
+    col.className = "type_matrix_col";
+
+    const d1 = p1_def[type];
+    const d2 = p2_def[type];
+
+    col.innerHTML = `
+      <div class="type_matrix_cell" title="${current_run.player_1} vs ${type}: ${d1.imm} Imm, ${d1.res} Res, ${d1.weak} Weak">
+        ${format_defense_badges(d1)}
+      </div>
+      <img src="${TYPES_LOCATION}${type}${TYPES_FORMAT}" alt="${type}" title="${type.toUpperCase()}" class="type_matrix_icon">
+      <div class="type_matrix_cell" title="${current_run.player_2} vs ${type}: ${d2.imm} Imm, ${d2.res} Res, ${d2.weak} Weak">
+        ${format_defense_badges(d2)}
+      </div>
+    `;
+    matrix.appendChild(col);
+  }
+
+  right_info.appendChild(matrix);
   card.appendChild(right_info);
 
   return card;
+}
+
+function format_defense_badges({ imm, res, weak }) {
+  const parts = [];
+  if (imm > 0)  parts.push(`<span class="def_badge def_imm">${imm}</span>`);
+  if (res > 0)  parts.push(`<span class="def_badge def_res">${res}</span>`);
+  if (weak > 0) parts.push(`<span class="def_badge def_weak">${weak}</span>`);
+  return parts.length > 0 ? parts.join("") : `<span class="def_neutral">-</span>`;
 }
 
