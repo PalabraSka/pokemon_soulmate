@@ -409,7 +409,7 @@ img.encounter_pokemon_div_type {
     right: 4px;
     width: 20px;
     height: 20px;
-    padding: 3px 0 0 1px; /* Adjusts for PokemonClassic's low baseline */
+    padding: 4px 0 0 1px; /* Adjusts for PokemonClassic's low baseline */
     display: flex;
     align-items: center;
     justify-content: center;
