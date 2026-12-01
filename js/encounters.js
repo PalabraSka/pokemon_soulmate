@@ -17,11 +17,6 @@ export function render_encounters() {
   encounters_pokemons_datalist.innerHTML = "";
   state.pokemon_pool = [];
 
-  // Si on crée une nouvelle rencontre (editing_idx === -1), on l'affiche tout en haut
-  if (editing_idx === -1) {
-    encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, true));
-  }
-
   current_run.encounters.forEach((enc, idx) => {
     // Remplissage du pool pour les filtres d'équipe si vivant
     if (enc.alive) {
@@ -30,7 +25,7 @@ export function render_encounters() {
       [p1, p2].forEach(p => {
         const opt = document.createElement("option");
         opt.value = p.name;
-        opt.dataset.icon = p.sprite; // Mini sprite for team filter dropdowns
+        opt.dataset.icon = p.sprite;
         encounters_pokemons_datalist.appendChild(opt);
         state.pokemon_pool.push(p.index);
       });
@@ -43,6 +38,11 @@ export function render_encounters() {
       encounters_div.appendChild(build_encounter_card(enc, idx));
     }
   });
+
+  // Nouvelle rencontre (editing_idx === -1) affichée tout en bas de la liste
+  if (editing_idx === -1) {
+    encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, true));
+  }
 }
 
 // Carte d'affichage normal
