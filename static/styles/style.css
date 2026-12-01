@@ -391,6 +391,7 @@ img.encounter_pokemon_div_type {
 }
 
 .filter_slot_card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -401,6 +402,34 @@ img.encounter_pokemon_div_type {
     border: 1px solid rgba(255, 255, 255, 0.06);
     width: 165px;
 }
+
+.filter_clear_btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    line-height: 1;
+    border-radius: 50%;
+    background-color: rgba(239, 83, 80, 0.2);
+    border: 1px solid rgba(239, 83, 80, 0.5);
+    color: #ff8a80;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.filter_clear_btn:hover {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #ffffff;
+    transform: none;
+}
+
 
 .filter_pair_preview {
     display: flex;
