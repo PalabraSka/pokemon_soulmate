@@ -84,3 +84,17 @@ export function is_team_in_filter(team) {
   }
   return count_filters === state.filters_array.length;
 }
+
+/**
+ * Returns an array of Pokémon objects that `pkmn` can directly evolve into,
+ * using the `evolves_to` array generated in your Pokédex JSONs.
+ */
+export function get_available_evolutions(pkmn) {
+  if (!pkmn || !Array.isArray(pkmn.evolves_to) || pkmn.evolves_to.length === 0) {
+    return [];
+  }
+
+  return pkmn.evolves_to
+    .map(evo_name => state.pokedex.find(p => p.name === evo_name))
+    .filter(Boolean);
+}
