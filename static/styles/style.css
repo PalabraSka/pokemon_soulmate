@@ -46,6 +46,23 @@ h1 {
     border-bottom: 3px solid var(--accent-red);
 }
 
+/* High-contrast links for dark Pokédex theme */
+a {
+    color: #ffd54f;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
+}
+
+a:hover {
+    color: #fff59d;
+}
+
+a:visited {
+    color: #ffd54f;
+}
+
+
 /* Sticky Header & Onglets */
 .header_main {
     position: sticky;
@@ -409,7 +426,7 @@ img.encounter_pokemon_div_type {
     right: 4px;
     width: 20px;
     height: 20px;
-    padding: 0 0 0 1px; /* Adjusts for PokemonClassic's low baseline */
+    padding: 0 0 2px 1px; /* Adjusts for PokemonClassic's low baseline */
     display: flex;
     align-items: center;
     justify-content: center;
