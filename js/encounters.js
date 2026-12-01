@@ -2,6 +2,7 @@ import { state, encounter_template, TYPES_LOCATION, TYPES_FORMAT, TYPE_UNKNOWN, 
 import { save_data } from './storage.js';
 import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
+import { attach_searchable_dropdown } from './dropdown.js';
 
 const encounters_div = document.getElementById("encounters_div");
 const encounters_pokemons_datalist = document.getElementById("encounters_pokemons_datalist");
@@ -100,6 +101,7 @@ function build_inline_editor(draft_enc, is_new) {
   input_name.addEventListener("input", () => { draft_enc.name = input_name.value; });
 
   infos.append(input_loc, input_name);
+  attach_searchable_dropdown(input_loc);
 
   // Slots Pokémon 1 & 2 avec aperçu instantané
   const slot1 = build_pokemon_editor_slot(1, draft_enc);
