@@ -275,48 +275,48 @@ function build_team_card(team, current_run) {
   }
   card.appendChild(pairs_row);
 
-    // Right: Defensive Coverage Matrix adapted to the run's generation
+  // Right: Unresisted Weaknesses (Red) & Strictly Neutral Types (White) per player
   const right_info = document.createElement("div");
   right_info.className = "team_extra_info";
 
   const { types, summary: p1_def } = analyze_player_defenses(p1_team, current_run.pokedex_key);
   const { summary: p2_def } = analyze_player_defenses(p2_team, current_run.pokedex_key);
 
-  const matrix = document.createElement("div");
-  matrix.className = "type_matrix";
-  // Ajuste dynamiquement la grille à 15, 17 ou 18 colonnes selon la génération
-  matrix.style.gridTemplateColumns = `repeat(${types.length}, minmax(26px, 1fr))`;
+  right_info.innerHTML = `
+    <div class="coverage_row" title="${current_run.player_1}'s unresisted & neutral types">
+      ${format_unresisted_list(types, p1_def)}
+    </div>
+    <div class="coverage_divider"></div>
+    <div class="coverage_row" title="${current_run.player_2}'s unresisted & neutral types">
+      ${format_unresisted_list(types, p2_def)}
+    </div>
+  `;
 
-  for (const type of types) {
-    const col = document.createElement("div");
-    col.className = "type_matrix_col";
-
-    const d1 = p1_def[type];
-    const d2 = p2_def[type];
-
-    col.innerHTML = `
-      <div class="type_matrix_cell" title="${current_run.player_1} vs ${type}: ${d1.imm} Imm, ${d1.res} Res, ${d1.weak} Weak">
-        ${format_defense_badges(d1)}
-      </div>
-      <img src="${TYPES_LOCATION}${type}${TYPES_FORMAT}" alt="${type}" title="${type.toUpperCase()}" class="type_matrix_icon">
-      <div class="type_matrix_cell" title="${current_run.player_2} vs ${type}: ${d2.imm} Imm, ${d2.res} Res, ${d2.weak} Weak">
-        ${format_defense_badges(d2)}
-      </div>
-    `;
-    matrix.appendChild(col);
-  }
-
-  right_info.appendChild(matrix);
   card.appendChild(right_info);
-
   return card;
 }
 
-function format_defense_badges({ imm, res, weak }) {
-  const parts = [];
-  if (imm > 0)  parts.push(`<span class="def_badge def_imm">${imm}</span>`);
-  if (res > 0)  parts.push(`<span class="def_badge def_res">${res}</span>`);
-  if (weak > 0) parts.push(`<span class="def_badge def_weak">${weak}</span>`);
-  return parts.length > 0 ? parts.join("") : `<span class="def_neutral">-</span>`;
+function format_unresisted_list(types, def_summary) {
+  const tags = [];
+
+  // Show unresisted weaknesses first (Red), then strictly neutral types (White)
+  const unresisted_weak = [];
+  const strictly_neutral = [];
+
+  for (const type of types) {
+    const { imm, res, weak } = def_summary[type];
+    if (imm === 0 && res === 0) {
+      if (weak > 0) {
+        unresisted_weak.push(`<span class="type_tag tag_weak" title="${weak} Pokémon weak, 0 resist/immune">${type.toUpperCase()}</span>`);
+      } else {
+        strictly_neutral.push(`<span class="type_tag tag_neutral" title="Strictly neutral (1x) across team">${type.toUpperCase()}</span>`);
+      }
+    }
+  }
+
+  const all_tags = [...unresisted_weak, ...strictly_neutral];
+  return all_tags.length > 0
+    ? all_tags.join("")
+    : `<span class="coverage_complete">All types resisted!</span>`;
 }
 
