@@ -30,20 +30,16 @@ export function update_teams() {
  * Attaches live 'input' listeners to all team filter fields so filtering
  * happens dynamically without needing a "Filter" button.
  */
-const filter_preview_slots = []; // Stores { img1, img2 } for each filter box
+const filter_preview_slots = []; // Stores { img1, img2, clear_btn } for each filter box
 
-/**
- * Wraps each filter input in a slot card with the linked pair's sprites above it,
- * and attaches live 'input' listeners.
- */
 export function init_team_filter_listeners() {
   teams_filter_array.forEach((input, idx) => {
     if (!input) return;
 
-    // Create a clean wrapper around the existing <input>
     const slot = document.createElement("div");
     slot.className = "filter_slot_card";
 
+    // Top row: Pair sprites + '×' clear button
     const preview = document.createElement("div");
     preview.className = "filter_pair_preview";
 
@@ -59,11 +55,22 @@ export function init_team_filter_listeners() {
     img2.src = SPRITE_UNKNOWN;
     img2.className = "filter_pair_sprite";
 
+    const clear_btn = document.createElement("button");
+    clear_btn.type = "button";
+    clear_btn.className = "filter_clear_btn";
+    clear_btn.textContent = "×";
+    clear_btn.title = "Clear filter";
+    clear_btn.style.display = "none";
+    clear_btn.addEventListener("click", () => {
+      input.value = "";
+      sync_filters_from_inputs();
+    });
+
     preview.append(img1, link_icon, img2);
     input.parentNode.insertBefore(slot, input);
-    slot.append(preview, input);
+    slot.append(clear_btn, preview, input);
 
-    filter_preview_slots[idx] = { img1, img2 };
+    filter_preview_slots[idx] = { img1, img2, clear_btn };
 
     input.addEventListener("input", () => {
       sync_filters_from_inputs();
@@ -76,7 +83,6 @@ function sync_filters_from_inputs() {
   const current_run = state.runs[state.current_run_id];
   if (!current_run) return;
 
-  // Map each alive Pokémon index to its full encounter so we can find both sprites
   const pkmn_to_encounter = new Map();
   current_run.encounters.forEach(enc => {
     if (enc.alive) {
@@ -105,6 +111,8 @@ function sync_filters_from_inputs() {
         preview.img2.src = p2.sprite;
         preview.img2.title = p2.name;
         preview.img2.classList.add("active_sprite");
+
+        preview.clear_btn.style.display = "flex";
       }
     } else if (preview) {
       preview.img1.src = SPRITE_UNKNOWN;
@@ -114,12 +122,15 @@ function sync_filters_from_inputs() {
       preview.img2.src = SPRITE_UNKNOWN;
       preview.img2.title = "";
       preview.img2.classList.remove("active_sprite");
+
+      preview.clear_btn.style.display = input.value ? "flex" : "none";
     }
   });
 
   refresh_filter_dropdown_options();
   render_teams();
 }
+
 
 
 // Kept as an alias for backward compatibility
