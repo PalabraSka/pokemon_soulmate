@@ -26,7 +26,6 @@ Object.assign(window, {
   start_new_run,
   load_run,
   open_encounter_pop_up,
-  save_encounter,
   toggle_pop_up,
   close_all_pop_ups,
   build_filter_array,
