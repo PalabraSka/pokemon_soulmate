@@ -323,6 +323,7 @@ button.pop-up_new_run_elements {
 .encounter_pokemon_div {
     flex: 1;
     display: flex;
+    position: relative;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -392,29 +393,37 @@ img.encounter_pokemon_div_type {
     color: var(--accent-red);
 }
 
-/* Individual "UP" Evolve Button (Left of Sprite, opposite Typing) */
+/* Floating Bottom-Left "UP" Badge (does not shift sprite/types when hidden) */
 .btn_evolve_pkmn {
-    width: 26px;
-    height: 44px;
-    padding: 3px;
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    padding: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: rgba(102, 187, 106, 0.18);
-    border: 1px solid rgba(102, 187, 106, 0.55);
+    background-color: #ffffff;
+    border: 1.5px solid var(--accent-green);
     border-radius: 5px;
-    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     cursor: pointer;
-    transition: all 0.15s ease;
+    z-index: 2;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn_evolve_icon {
-    width: 18px;
-    height: auto;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     image-rendering: pixelated;
-    /* Turns black pixel art into crisp white/green on dark background */
-    filter: invert(1) brightness(1.2);
+}
+
+.btn_evolve_pkmn:hover {
+    transform: scale(1.15);
+    border-color: #ffffff;
+    box-shadow: 0 0 8px var(--accent-green);
 }
 
 .btn_evolve_pkmn:hover {
