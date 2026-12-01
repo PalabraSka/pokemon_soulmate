@@ -38,5 +38,5 @@ export const GENERATIONS_ARRAY = [
 export const TYPES_LOCATION = "./static/images/types/";
 export const TYPES_FORMAT = ".png";
 export const TYPE_UNKNOWN = "unknown";
-export const SPRITE_UNKNOWN = "https://githubusercontent.com";
+export const SPRITE_UNKNOWN = "https://cdn.fusiondex.org/R-yDrtQc7ovLHBn-v-0w8I94/dn/pif/201f.png";
 export const TEAM_SIZE_MAX = 6;
