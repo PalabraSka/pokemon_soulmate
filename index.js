@@ -15,7 +15,6 @@ import {
 } from './js/ui.js';
 import {
   open_encounter_pop_up,
-  save_encounter,
   init_encounter_listeners
 } from './js/encounters.js';
 import { build_filter_array } from './js/teams.js';
