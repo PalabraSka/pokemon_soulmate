@@ -108,21 +108,28 @@ function build_inline_editor(draft_enc, is_new) {
   const slot1 = build_pokemon_editor_slot(1, draft_enc);
   const slot2 = build_pokemon_editor_slot(2, draft_enc);
 
-  // Boutons Save / Cancel
+  // Boutons Save (V) / Cancel (X) côte à côte
   const div_buttons = document.createElement("div");
   div_buttons.className = "encounter_div_buttons";
 
+  const split_row = document.createElement("div");
+  split_row.className = "encounter_split_buttons";
+
   const btn_save = document.createElement("button");
-  btn_save.textContent = "Save";
+  btn_save.textContent = "V";
+  btn_save.title = "Save changes";
   btn_save.className = "encounter_buttons btn_save";
   btn_save.onclick = () => save_inline_encounter(slot1.input.value, slot2.input.value);
 
   const btn_cancel = document.createElement("button");
-  btn_cancel.textContent = "Cancel";
+  btn_cancel.textContent = "X";
+  btn_cancel.title = "Cancel changes";
   btn_cancel.className = "encounter_buttons btn_cancel";
   btn_cancel.onclick = () => cancel_inline_edit();
 
-  div_buttons.append(btn_save, btn_cancel);
+  split_row.append(btn_save, btn_cancel);
+  div_buttons.appendChild(split_row);
+
   container.append(infos, slot1.element, slot2.element, div_buttons);
   return container;
 }
