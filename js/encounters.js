@@ -334,7 +334,9 @@ function save_inline_encounter(p1_name, p2_name) {
   editing_idx = null;
   update_teams(obj.idx, is_new);
   save_data();
+  load_datalist_pokedex(); // Refresh DUPE badges immediately after saving!
   render_encounters();
+
 }
 
 export function toggle_encounter_state(idx) {
