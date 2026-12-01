@@ -1,7 +1,3 @@
-/**
- * Enhances any <input list="..."> so clicking/focusing opens a custom
- * filterable dropdown with optional mini sprites/logos via option.dataset.icon.
- */
 export function attach_searchable_dropdown(input) {
   if (!input || input.dataset.dropdownAttached) return;
   const list_id = input.getAttribute("list");
@@ -14,14 +10,17 @@ export function attach_searchable_dropdown(input) {
   input.setAttribute("autocomplete", "off");
   input.dataset.dropdownAttached = "true";
 
-  const wrapper = document.createElement("div");
-  wrapper.className = "custom_dropdown_wrapper";
-  input.parentNode.insertBefore(wrapper, input);
-  wrapper.appendChild(input);
-
+  // Le menu est attaché au <body> en position fixed : aucun impact sur le layout !
   const menu = document.createElement("div");
   menu.className = "custom_dropdown_menu";
-  wrapper.appendChild(menu);
+  document.body.appendChild(menu);
+
+  const position_menu = () => {
+    const rect = input.getBoundingClientRect();
+    menu.style.left = `${rect.left}px`;
+    menu.style.top = `${rect.bottom + 4}px`;
+    menu.style.width = `${rect.width}px`;
+  };
 
   const render_options = (filter_text = "") => {
     const query = filter_text.trim().toLowerCase();
@@ -40,7 +39,6 @@ export function attach_searchable_dropdown(input) {
       return;
     }
 
-    // Cap at 60 visible matches at once to keep large Pokédex lists lag-free
     filtered.slice(0, 60).forEach(itemData => {
       const item = document.createElement("div");
       item.className = "custom_dropdown_item";
@@ -54,6 +52,7 @@ export function attach_searchable_dropdown(input) {
       }
 
       const span = document.createElement("span");
+      span.className = "custom_dropdown_text";
       span.textContent = itemData.value;
       item.appendChild(span);
 
@@ -67,15 +66,25 @@ export function attach_searchable_dropdown(input) {
       menu.appendChild(item);
     });
 
+    position_menu();
     menu.style.display = "block";
   };
 
   input.addEventListener("focus", () => render_options(""));
   input.addEventListener("click", () => render_options(""));
   input.addEventListener("input", () => render_options(input.value));
+
   input.addEventListener("blur", () => {
     setTimeout(() => { menu.style.display = "none"; }, 150);
   });
+
+  // Repositionne ou ferme si la page défile / change de taille
+  window.addEventListener("resize", () => {
+    if (menu.style.display === "block") position_menu();
+  });
+  window.addEventListener("scroll", () => {
+    if (menu.style.display === "block") position_menu();
+  }, true);
 }
 
 export function init_all_dropdowns(exclude_ids = []) {
