@@ -23,11 +23,12 @@ export function attach_searchable_dropdown(input) {
   };
 
   const render_options = (filter_text = "") => {
-        const options = Array.from(datalist.options).map(opt => ({
-      value: opt.value,
-      icon: opt.dataset.icon || "",
-      badge: opt.dataset.badge || ""
-    }));
+      const query = filter_text.trim().toLowerCase();
+      const options = Array.from(datalist.options).map(opt => ({
+        value: opt.value,
+        icon: opt.dataset.icon || "",
+        badge: opt.dataset.badge || ""
+      }));
 
     const filtered = query
       ? options.filter(item => item.value.toLowerCase().includes(query))
