@@ -532,57 +532,60 @@ img.encounter_pokemon_div_type {
     color: var(--accent-blue);
 }
 
-/* Widen main container so 6 pairs + 18 readable type columns fit side-by-side */
 .tab {
-    max-width: 1480px;
+    max-width: 1100px;
 }
 
-.type_matrix {
-    display: grid;
-    grid-template-columns: repeat(18, minmax(44px, 1fr));
-    gap: 4px;
-    width: 100%;
-    align-items: center;
-}
-
-.type_matrix_col {
+/* Right-hand Type Gap List (Red = Unresisted Weakness, White = Strictly Neutral) */
+.team_extra_info {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: space-between;
-    background-color: var(--bg-input);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 6px;
-    padding: 4px 2px;
-    height: 112px;
+    min-height: 92px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border-color);
+    gap: 6px;
 }
 
-.type_matrix_icon {
-    width: 40px;
-    height: auto;
-    object-fit: contain;
-    image-rendering: pixelated;
-    margin: 3px 0;
-}
-
-.type_matrix_cell {
+.coverage_row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 34px;
-    width: 100%;
+    gap: 6px;
+    min-height: 38px;
 }
 
-.def_badge {
-    font-size: 0.48rem;
-    line-height: 1.15;
-    padding: 1px 4px;
-    border-radius: 3px;
-    font-weight: bold;
-    width: 85%;
-    text-align: center;
+.coverage_divider {
+    width: 100%;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.type_tag {
+    font-size: 0.5rem;
+    padding: 3px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    background-color: var(--bg-input);
+}
+
+/* Red: No resistance/immunity AND at least 1 Pokémon weak */
+.tag_weak {
+    color: #ff6b6b;
+    border: 1px solid rgba(239, 83, 80, 0.5);
+    background-color: rgba(239, 83, 80, 0.12);
+}
+
+/* White: No resistance/immunity AND 0 weaknesses (strictly 1x neutral) */
+.tag_neutral {
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.coverage_complete {
+    font-size: 0.5rem;
+    color: var(--accent-green);
 }
 
 
