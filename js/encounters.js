@@ -1,6 +1,6 @@
 import { state, encounter_template, TYPES_LOCATION, TYPES_FORMAT, TYPE_UNKNOWN, SPRITE_UNKNOWN } from './state.js';
 import { save_data } from './storage.js';
-import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid } from './rules.js';
+import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid, get_available_evolutions } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
 import { attach_searchable_dropdown } from './dropdown.js';
 
@@ -74,7 +74,13 @@ function build_encounter_card(enc, idx) {
   btn_state.onclick = () => toggle_encounter_state(idx);
 
   div_buttons.append(btn_edit, btn_state);
-  container.append(infos, build_pokemon_display(p1), build_pokemon_display(p2), div_buttons);
+  container.append(
+  infos,
+  build_pokemon_display(p1, idx, 1, enc.alive),
+  build_pokemon_display(p2, idx, 2, enc.alive),
+  div_buttons
+);
+
   return container;
 }
 
@@ -178,18 +184,104 @@ function build_pokemon_editor_slot(slot_num, draft_enc) {
   return { element: wrapper, input };
 }
 
-function build_pokemon_display(p) {
+function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   const div = document.createElement("div");
   div.className = "encounter_pokemon_div";
+
+  // Left side (opposite typing): Custom "UP" Evolve button if evolutions exist & Pokémon is alive
+  const evolutions = is_alive ? get_available_evolutions(p) : [];
+  if (evolutions.length > 0) {
+    const btn_evo = document.createElement("button");
+    btn_evo.type = "button";
+    btn_evo.className = "btn_evolve_pkmn";
+    btn_evo.title = evolutions.length === 1
+      ? `Evolve into ${evolutions[0].name}`
+      : `Choose evolution (${evolutions.map(e => e.name).join(", ")})`;
+
+    const icon = document.createElement("img");
+    icon.src = "./static/images/level_up.png";
+    icon.alt = "Level Up";
+    icon.className = "btn_evolve_icon";
+    btn_evo.appendChild(icon);
+
+    btn_evo.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (evolutions.length === 1) {
+        evolve_pokemon_slot(enc_idx, slot_num, evolutions[0].index);
+      } else {
+        open_evolution_picker(btn_evo, evolutions, (chosen_idx) => {
+          evolve_pokemon_slot(enc_idx, slot_num, chosen_idx);
+        });
+      }
+    });
+    div.appendChild(btn_evo);
+  }
+
+  // Center: Sprite
+  const img = document.createElement("img");
+  img.src = p.sprite;
+  img.className = "encounter_pokemon_div_img";
+  img.title = p.name;
+  div.appendChild(img);
+
+  // Right side: Types
   const t2 = p.type2 ?? TYPE_UNKNOWN;
-  div.innerHTML = `
-    <img src="${p.sprite}" class="encounter_pokemon_div_img" title="${p.name}">
-    <div class="encounter_div_types">
-      <img src="${TYPES_LOCATION}${p.type1}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
-      <img src="${TYPES_LOCATION}${t2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
-    </div>`;
+  const types_div = document.createElement("div");
+  types_div.className = "encounter_div_types";
+  types_div.innerHTML = `
+    <img src="${TYPES_LOCATION}${p.type1}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
+    <img src="${TYPES_LOCATION}${t2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
+  `;
+  div.appendChild(types_div);
+
   return div;
 }
+
+function evolve_pokemon_slot(enc_idx, slot_num, new_pkmn_idx) {
+  const enc = state.runs[state.current_run_id].encounters[enc_idx];
+  if (!enc) return;
+
+  if (slot_num === 1) enc.pokemon_1 = new_pkmn_idx;
+  else enc.pokemon_2 = new_pkmn_idx;
+
+  save_data();
+  render_encounters();
+  render_teams();
+}
+
+function open_evolution_picker(anchor_btn, evolutions, on_select) {
+  document.querySelectorAll(".evo_picker_menu").forEach(el => el.remove());
+
+  const menu = document.createElement("div");
+  menu.className = "evo_picker_menu";
+
+  evolutions.forEach(evo => {
+    const item = document.createElement("div");
+    item.className = "evo_picker_item";
+    item.innerHTML = `
+      <img src="${evo.sprite}" class="custom_dropdown_icon">
+      <span>${evo.name}</span>
+    `;
+    item.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      menu.remove();
+      on_select(evo.index);
+    });
+    menu.appendChild(item);
+  });
+
+  document.body.appendChild(menu);
+  const rect = anchor_btn.getBoundingClientRect();
+  menu.style.left = `${rect.left}px`;
+  menu.style.top = `${rect.bottom + 4}px`;
+
+  const close_handler = () => {
+    menu.remove();
+    document.removeEventListener("mousedown", close_handler);
+  };
+  setTimeout(() => document.addEventListener("mousedown", close_handler), 0);
+}
+
 
 // Déclenchée par le bouton "New encounter" ou "Edit"
 export function open_encounter_pop_up(idx = -1) {
