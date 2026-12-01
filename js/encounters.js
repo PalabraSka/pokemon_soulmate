@@ -3,6 +3,7 @@ import { save_data } from './storage.js';
 import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
 import { attach_searchable_dropdown } from './dropdown.js';
+import { load_datalist_pokedex } from './ui.js';
 
 const encounters_div = document.getElementById("encounters_div");
 const encounters_pokemons_datalist = document.getElementById("encounters_pokemons_datalist");
@@ -108,7 +109,7 @@ function build_inline_editor(draft_enc, is_new) {
   const slot1 = build_pokemon_editor_slot(1, draft_enc);
   const slot2 = build_pokemon_editor_slot(2, draft_enc);
 
-  // Boutons Save (V) / Cancel (X) côte à côte
+    // Boutons Save (V) / Cancel (X) côte à côte + Delete en dessous si existant
   const div_buttons = document.createElement("div");
   div_buttons.className = "encounter_div_buttons";
 
@@ -129,6 +130,15 @@ function build_inline_editor(draft_enc, is_new) {
 
   split_row.append(btn_save, btn_cancel);
   div_buttons.appendChild(split_row);
+
+  if (!is_new) {
+    const btn_delete = document.createElement("button");
+    btn_delete.textContent = "Delete";
+    btn_delete.title = "Delete encounter";
+    btn_delete.className = "encounter_buttons btn_delete";
+    btn_delete.onclick = () => delete_encounter(draft_enc.idx);
+    div_buttons.appendChild(btn_delete);
+  }
 
   container.append(infos, slot1.element, slot2.element, div_buttons);
   return container;
@@ -262,3 +272,23 @@ export function toggle_encounter_state(idx) {
 export function init_encounter_listeners() {
   // Plus besoin d'écouteurs statiques car ils sont attachés dynamiquement lors de l'édition en ligne
 }
+
+export function delete_encounter(idx) {
+  const encounters = state.runs[state.current_run_id].encounters;
+  if (idx == null || idx < 0 || idx >= encounters.length) return;
+
+  if (!confirm(`Delete ${encounters[idx].location}?`)) return;
+
+  encounters.splice(idx, 1);
+  // Re-index remaining encounters so idx always matches array position
+  encounters.forEach((enc, i) => { enc.idx = i; });
+
+  editing_idx = null;
+  state.pop_up_encounter_object = null;
+
+  save_data();
+  load_datalist_pokedex();
+  render_encounters();
+  render_teams();
+}
+
