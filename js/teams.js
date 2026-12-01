@@ -148,7 +148,7 @@ function generate_legal_teams(current_run) {
   const current_team = [];
 
   function backtrack(start_index, used_mask, matched_required_count) {
-    if (current_team.length > 0 && matched_required_count === required_encounters.size) {
+    if (current_team.length >= 2 && matched_required_count === required_encounters.size) {
       results.push([...current_team]);
     }
     if (current_team.length === TEAM_SIZE_MAX) return;
@@ -182,6 +182,7 @@ export function render_teams() {
   }
 
   grouped.forEach((teams_of_size, size_idx) => {
+    if (size_idx === 0) return; // Ignore Teams of 1
     const container = teams_div_array[size_idx];
     if (!container) return;
 
