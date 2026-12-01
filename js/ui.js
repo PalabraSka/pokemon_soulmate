@@ -47,7 +47,7 @@ export function load_datalist_generations() {
   });
 }
 
-export function load_datalist_pokedex() {
+export function load_datalist_pokedex(exclude_encounter_idx = -1) {
   const datalist = document.getElementById("datalist_pokedex");
   if (!datalist) return;
   datalist.innerHTML = "";
@@ -59,13 +59,14 @@ export function load_datalist_pokedex() {
     option.value = p.name;
     option.dataset.icon = p.sprite;
 
-    if (has_active_run && is_pokemon_dupe(p)) {
+    if (has_active_run && is_pokemon_dupe(p, exclude_encounter_idx)) {
       option.dataset.badge = "DUPE";
     }
 
     datalist.appendChild(option);
   });
 }
+
 
 
 export function load_menu() {
