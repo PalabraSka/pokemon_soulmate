@@ -373,70 +373,23 @@ img.encounter_pokemon_div_type {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    width: 90px;
-    min-width: 90px;
-    flex-shrink: 0;
+    min-width: 85px;
 }
 
 .encounter_buttons {
     width: 100%;
-    height: 28px;
-    padding: 0 6px;
+    padding: 6px 8px;
     font-size: 0.55rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Split Save (V) & Cancel (X) = même largeur et hauteur totales que le bouton Edit */
-.encounter_split_buttons {
-    display: flex;
-    gap: 4px;
-    width: 100%;
-    height: 28px;
-}
-
-.encounter_split_buttons .encounter_buttons {
-    flex: 1;
-    width: 0;
-    min-width: 0;
-    height: 100%;
-    padding: 0;
-    font-size: 0.6rem;
 }
 
 .btn_save {
     background-color: #2e7d32;
     border-color: var(--accent-green);
-    color: #ffffff;
 }
 
-.btn_save:hover {
-    background-color: #388e3c;
-    border-color: #a5d6a7;
-}
-
-.btn_cancel {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: var(--border-color);
-    color: var(--text-muted);
-}
-
-.btn_cancel:hover {
-    border-color: var(--text-main);
-    color: #ffffff;
-}
-
-.btn_delete {
-    background-color: rgba(239, 83, 80, 0.18);
+.btn_kill:hover {
     border-color: var(--accent-red);
-    color: #ff8a80;
-}
-
-.btn_delete:hover {
-    background-color: var(--accent-red);
-    border-color: var(--accent-red);
-    color: #ffffff;
+    color: var(--accent-red);
 }
 
 /* Onglet Teams */
