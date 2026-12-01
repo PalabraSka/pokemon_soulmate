@@ -23,10 +23,10 @@ export function attach_searchable_dropdown(input) {
   };
 
   const render_options = (filter_text = "") => {
-    const query = filter_text.trim().toLowerCase();
-    const options = Array.from(datalist.options).map(opt => ({
+        const options = Array.from(datalist.options).map(opt => ({
       value: opt.value,
-      icon: opt.dataset.icon || ""
+      icon: opt.dataset.icon || "",
+      badge: opt.dataset.badge || ""
     }));
 
     const filtered = query
@@ -41,13 +41,14 @@ export function attach_searchable_dropdown(input) {
 
     filtered.slice(0, 60).forEach(itemData => {
       const item = document.createElement("div");
-      item.className = "custom_dropdown_item";
+      item.className = itemData.badge ? "custom_dropdown_item item_dupe" : "custom_dropdown_item";
 
       if (itemData.icon) {
         const img = document.createElement("img");
         img.src = itemData.icon;
         img.className = "custom_dropdown_icon";
         img.loading = "lazy";
+        img.onerror = () => img.remove();
         item.appendChild(img);
       }
 
@@ -55,6 +56,13 @@ export function attach_searchable_dropdown(input) {
       span.className = "custom_dropdown_text";
       span.textContent = itemData.value;
       item.appendChild(span);
+
+      if (itemData.badge) {
+        const badge = document.createElement("span");
+        badge.className = "custom_dropdown_badge";
+        badge.textContent = itemData.badge;
+        item.appendChild(badge);
+      }
 
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
