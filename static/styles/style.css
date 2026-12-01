@@ -3,449 +3,454 @@
     src: url('Pokemon Classic.ttf');
 }
 
+:root {
+    --bg-main: #131620;
+    --bg-card: #1d2230;
+    --bg-card-hover: #252b3d;
+    --bg-input: #11141d;
+    --border-color: #323a4f;
+    --accent-red: #ef5350;
+    --accent-red-hover: #d32f2f;
+    --accent-blue: #42a5f5;
+    --accent-green: #66bb6a;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'PokemonClassic';
+    font-family: 'PokemonClassic', sans-serif;
 }
 
 body {
-    background-color: #3333;
-    color: black;
+    background-color: var(--bg-main);
+    color: var(--text-main);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
-    font-size: 0.5rem;
-}
-
-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-img {
-    max-width: 100%;
+    font-size: 0.65rem;
+    line-height: 1.6;
 }
 
 h1 {
     width: 100%;
-    margin-top: 2rem;
-    margin-bottom: 1rem;
+    padding: 1.2rem 1rem;
     text-align: center;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: var(--text-main);
+    background: linear-gradient(90deg, #1a1f2e 0%, #2a1b24 50%, #1a1f2e 100%);
+    border-bottom: 3px solid var(--accent-red);
 }
 
-/* sticky header */
+/* Sticky Header & Onglets */
 .header_main {
-  position: sticky;
-  width: 100%;
-  top: 0;
-  background-color: #555;
-  color: #f1f1f1;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    background-color: var(--bg-card);
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
- /* Style the tab */
 .tabs {
-  overflow: hidden;
-  width: 100%;
-  border: 1px solid #ccc;
-  border-bottom: none;
-  background-color: #f1f1f1;
+    display: flex;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: transparent;
 }
 
-/* Style the buttons that are used to open the tab content */
 .tablink {
-  background-color: inherit;
-  float: left;
-  border: none;
-  outline: none;
-  cursor: pointer;
-  padding: 14px 16px;
-  transition: 0.3s;
-  width: 33.33%;
-  font-size: 170%;
+    flex: 1;
+    background-color: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    padding: 14px 10px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
 }
 
-/* Change pointer when button is disabled */
-.tablink:disabled {
-  cursor: no-drop;
+.tablink:hover:not(:disabled) {
+    color: var(--text-main);
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Change background color of buttons on hover */
-.tablink:hover {
-  background-color: #ddd;
-}
-
-/* Create an active/current tablink class */
 .tablink.active {
-  background-color: #2222;
+    color: var(--text-main);
+    border-bottom: 3px solid var(--accent-red);
+    background-color: rgba(239, 83, 80, 0.1);
 }
 
-#tablink_menu {
-    margin-left: 0px;
+.tablink:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
 }
 
-/* Style the tab content */
+/* Contenu des onglets */
 .tab {
-  display: none;
-  padding: 6px 12px;
+    display: none;
+    width: 100%;
+    max-width: 900px;
+    padding: 1.5rem 1rem;
+    flex: 1;
 }
 
-/* pop-ups */
+/* Boutons généraux & Inputs */
+button {
+    font-family: 'PokemonClassic', sans-serif;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-card-hover);
+    color: var(--text-main);
+    padding: 8px 12px;
+    font-size: 0.6rem;
+    transition: all 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--accent-blue);
+    transform: translateY(-1px);
+}
+
+input {
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.6rem;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--accent-blue);
+}
+
+/* Pop-ups (Nouvelle Run) */
 .pop-up {
-    background: rgba(1,1,1,0.7);
+    background: rgba(10, 12, 18, 0.8);
+    backdrop-filter: blur(4px);
     width: 100%;
     height: 100%;
     position: fixed;
-    padding: 1rem;
-    z-index: 2;
-}
-
-#pop-up_encounter {
-    background-color: rgba(1,1,1,0.7);
-    width: 690px;
-    height: 310px;
-    position: absolute;
-    top:0;
-    bottom: 0;
+    top: 0;
     left: 0;
-    right: 0;
-    margin: auto;
-    padding: 2rem;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #pop-up_new_run {
-    background-color: rgba(1,1,1,0.7);
-    width: 320px;
-    height: 320px;
-    position: absolute;
-    top:0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    margin: auto;
-    padding: 35px;
+    background-color: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    width: 360px;
+    max-width: 92vw;
+    padding: 24px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 
-/* position of pop-up new run elements */
 .pop-up_new_run_elements {
     display: block;
-    width: 250px;
-    margin-top: 10px;
+    width: 100%;
+    margin-bottom: 12px;
 }
 
 button.pop-up_new_run_elements {
-    width: 120px;
-    display: inline;
+    width: 48%;
+    display: inline-block;
+    margin-top: 8px;
+    margin-bottom: 0;
 }
 
 #new_run_button_cancel {
-    margin-left: 1px;
-    margin-right: 5px;
+    margin-right: 4%;
 }
 
-/* position of pop-up encounter elements */
-#encounter_location {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-    margin-bottom: 10px;
-    width: 220px;
-    position: absolute;
-    top: 70px;
-    left: 230px;
-}
-
-#encounter_name {
-    position: absolute;
-    top: 120px;
-    left: 230px;
-    width: 220px;
-}
-
-.encounter_pokemon {
-    position: absolute;
-    width: 200px;
-    align-content: center;
-    top: 40px;
-}
-
-#encounter_pokemon_div_1 {
-    left: 50px;
-    top: 50px;
-}
-
-#encounter_pokemon_div_2 {
-    left: 440px;
-    top: 50px;
-}
-
-.encounter_pokemon_img {
-    display: block;
-    background-color: #F3F3F3;
-    width: 55%;
-    border-radius: 10px;
-    margin-bottom: 5px;
-    margin-left: 41px;
-}
-
-.encounter_type_1 {
-    display: inline;   
-    margin-left: 43px;
-    margin-right: 4px;
-}
-
-.encounter_type_2 {
-    display:inline;
-}
-
-.encounter_pokemon_input {
-    width: 200px;
-    margin-top: 10px;
-}
-
-.encounter_button {
-    position: absolute;
-    top: 250px;
-    width: 80px;
-}
-
-#encounter_button_save {
-    left: 260px;    
-}
-
-#encounter_button_cancel {
-    left: 350px;
-}
-
-
-/* Menu tab styles */
+/* Onglet Menu */
 #tab_menu {
-    padding: 10px;
-    padding-top: 15px;
-    padding-bottom: 15px;
-    border: 1px;
-    border-color: black;
-    border-style: solid;
-    border-radius: 15px;
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 24px;
+    background-color: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
 .bt_menu {
-    background-color: inherit;
-    border: none;
-    border-radius: 10px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
     display: block;
-    margin: 10px;
-    padding-left: 30px;
-    padding-right: 10px;
-    padding-top: 5px;
-    padding-bottom: 8px;
-    width: 180px;
+    margin: 12px 0;
+    padding: 12px 16px 12px 32px;
+    width: 100%;
     text-align: left;
-    transition:all .2s ease-in-out;
-    cursor: pointer;
+    font-size: 0.7rem;
+    position: relative;
 }
 
-.bt_menu:disabled{
+.bt_menu:disabled {
     display: none;
 }
 
 .bt_menu:hover {
-    background-color: #f3f3f3;
+    background-color: var(--bg-card-hover);
+    border-color: var(--accent-red);
 }
 
-.bt_menu:before{
-  content:url("../images/arrow.png");
-  position:relative;
-  left:-20px;
-  top: -1px;
-  opacity:0;
-  transition:all .2s ease-in-out;
-  
+.bt_menu:before {
+    content: "▶";
+    color: var(--accent-red);
+    position: absolute;
+    left: 12px;
+    opacity: 0;
+    transition: all 0.2s ease;
 }
 
-.bt_menu:hover:before{
-    left:-10px;
-    opacity:1;
+.bt_menu:hover:before {
+    opacity: 1;
 }
 
-/* encounter tab styles */
-#tab_encounters {
-    align-self: center;
+/* Onglet Encounters (Cartes & Édition en ligne) */
+#new_encounter_button {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto 1.5rem auto;
+    padding: 12px;
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    font-size: 0.7rem;
+    text-transform: uppercase;
 }
+
+#new_encounter_button:hover {
+    background-color: var(--accent-red-hover);
+}
+
+#encounters_div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
 .encounter_ {
     display: flex;
-    font-size: 0.8rem;
-    margin: 10px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    border-style: solid;
-    border-color: #5555;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 760px;
+    padding: 12px 16px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    border-width: 1px;
-    border-radius: 10px;
-    width: 500px;
-    height: 80px;
-    max-width: 100%;
-    
-    transition:all .2s ease-in-out;
-    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .encounter_:hover {
-    background-color: #f1f1f1;
-}
-/*
-.encounter_:before{
-  content:url("../images/arrow.png");
-  position:relative;
-  left: 0px;
-  top: -20px;
-  opacity:0;
-  transition:all .2s ease-in-out;  
+    background-color: var(--bg-card-hover);
+    border-color: #475569;
 }
 
-.encounter_:hover:before{
-    left:10px;
-    opacity:1;
+/* Carte KO (Dead) */
+.encounter_dead {
+    opacity: 0.55;
+    filter: grayscale(80%);
+    background-color: #161922 !important;
 }
-*/
+
+/* Carte en mode Édition en ligne */
+.encounter_editing {
+    border: 2px solid var(--accent-blue);
+    background-color: #1e2638 !important;
+    box-shadow: 0 0 15px rgba(66, 165, 245, 0.2);
+}
 
 .encounter_infos {
-    display: block;
-    width: 500px;
-    height: 35px;
-    margin-left: 10px;
-    padding: 5px;
-    padding-left: 10px;
+    flex: 1.2;
+    min-width: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .encounter_location {
-    display: inline;
+    color: var(--accent-blue);
+    font-size: 0.7rem;
 }
 
 .encounter_name {
-    display: block;
-    padding-left: 10px;
+    color: var(--text-muted);
+    font-size: 0.6rem;
 }
 
-
+/* Affichage des Pokémon dans la carte */
 .encounter_pokemon_div {
+    flex: 1;
     display: flex;
-    height: 100%;
-    width: 150px;
-    margin-left: 15px;
-    margin-right: 15px;
-    background-color: #f1f1f1;
-    border-radius: 5px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--bg-input);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 img.encounter_pokemon_div_img {
-    height: 100%;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 
-.encounter_pokemon_div_types {
-    display: none;
-
-    width: 100%;
-    height: 100%;
+.encounter_div_types {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 img.encounter_pokemon_div_type {
-    display: block;
-    margin-top: 25%;
-    width: 100%;
-    height: 25%;
+    width: 48px;
+    height: auto;
 }
 
+/* Éléments spécifiques à l'édition en ligne */
+.editing_slot {
+    flex-direction: column;
+    padding: 8px;
+}
+
+.editing_preview_row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.inline_input {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.55rem;
+}
+
+/* Boutons d'action de la carte */
 .encounter_div_buttons {
-    display: block;
-    height: 100%;
-    margin-left: 15px;
-    margin-right: 15px;
-    width: auto;
-    background-color: #f1f1f1;
-    padding: 3px;
-    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 85px;
 }
 
 .encounter_buttons {
-    height: 25px;
     width: 100%;
-    min-width: 80px;
-    margin-bottom: 3px;    
+    padding: 6px 8px;
+    font-size: 0.55rem;
 }
 
-#new_encounter_button {
-    position: relative;
-    align-self: center;
-    margin-left: 30%;
-    width: 40%;
+.btn_save {
+    background-color: #2e7d32;
+    border-color: var(--accent-green);
 }
 
-/* teams tab */
+.btn_kill:hover {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+/* Onglet Teams */
+.teams_tab_filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    padding: 12px;
+    background-color: var(--bg-card);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.filter-list {
+    width: 150px;
+}
+
 .teams_div {
-    column-fill:revert;
-    padding-top: 10px;
-    display: fill;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+    padding: 10px 0 24px 0;
 }
 
 .team_ {
-    display: block;
-    padding-left: 100px;
-    padding-bottom: 5px;
-    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    border-style: solid;
-    border-width: 1px;
-    width: 400px;
+    transition: all 0.2s ease;
 }
 
 .team_:hover {
-    background-color: #f1f1f1;
+    background-color: var(--bg-card-hover);
+    border-color: var(--accent-blue);
 }
 
-.team_player_1 {
-    display: block;
-    margin-left: 10px;
-    margin-top: -5px;
-}
-
-.team_player_2 {
-    display: block;
-    margin-left: 10px;
-    margin-top: -25px;
-    margin-bottom: -5px;
+.team_player_1, .team_player_2 {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-input);
+    padding: 4px 8px;
+    border-radius: 6px;
 }
 
 .team_player_infos {
-    display: block;
-    position: relative;
-    z-index: -1;
-    top: 40px;
-    left: -90px;
-    width: 100px;
-    font-size: 9px;
-    padding-bottom: 5px;
+    width: 85px;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .team_pokemon_div {
-    display: inline;
+    display: flex;
+    align-items: center;
 }
 
 .team_pokemon_div_img {
-    width: 60px;
-    margin-right: -20px;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 
-.teams_tab_filter{
-    column-width: 100px;
-}
-.filter-list{
-    display: block;
+/* Footer */
+footer {
     width: 100%;
-    margin: 2px;
+    padding: 1.5rem 1rem;
+    margin-top: auto;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-card);
 }
