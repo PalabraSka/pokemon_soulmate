@@ -30,9 +30,41 @@ export function update_teams() {
  * Attaches live 'input' listeners to all team filter fields so filtering
  * happens dynamically without needing a "Filter" button.
  */
+const filter_preview_slots = []; // Stores { img1, img2 } for each filter box
+
+/**
+ * Wraps each filter input in a slot card with the linked pair's sprites above it,
+ * and attaches live 'input' listeners.
+ */
 export function init_team_filter_listeners() {
-  teams_filter_array.forEach(input => {
+  teams_filter_array.forEach((input, idx) => {
     if (!input) return;
+
+    // Create a clean wrapper around the existing <input>
+    const slot = document.createElement("div");
+    slot.className = "filter_slot_card";
+
+    const preview = document.createElement("div");
+    preview.className = "filter_pair_preview";
+
+    const img1 = document.createElement("img");
+    img1.src = SPRITE_UNKNOWN;
+    img1.className = "filter_pair_sprite";
+
+    const link_icon = document.createElement("span");
+    link_icon.className = "filter_pair_link";
+    link_icon.textContent = "🔗";
+
+    const img2 = document.createElement("img");
+    img2.src = SPRITE_UNKNOWN;
+    img2.className = "filter_pair_sprite";
+
+    preview.append(img1, link_icon, img2);
+    input.parentNode.insertBefore(slot, input);
+    slot.append(preview, input);
+
+    filter_preview_slots[idx] = { img1, img2 };
+
     input.addEventListener("input", () => {
       sync_filters_from_inputs();
     });
@@ -44,24 +76,46 @@ function sync_filters_from_inputs() {
   const current_run = state.runs[state.current_run_id];
   if (!current_run) return;
 
-  // Build set of all currently alive Pokémon indices
-  const alive_indices = new Set();
+  // Map each alive Pokémon index to its full encounter so we can find both sprites
+  const pkmn_to_encounter = new Map();
   current_run.encounters.forEach(enc => {
     if (enc.alive) {
-      alive_indices.add(enc.pokemon_1);
-      alive_indices.add(enc.pokemon_2);
+      pkmn_to_encounter.set(enc.pokemon_1, enc);
+      pkmn_to_encounter.set(enc.pokemon_2, enc);
     }
   });
 
-  for (const input of teams_filter_array) {
-    if (!input) continue;
+  teams_filter_array.forEach((input, idx) => {
+    if (!input) return;
+    const preview = filter_preview_slots[idx];
     const pkmn = get_pokemon_data(input.value);
-    if (pkmn && alive_indices.has(pkmn.index)) {
+    const enc = pkmn ? pkmn_to_encounter.get(pkmn.index) : null;
+
+    if (pkmn && enc) {
       if (!state.filters_array.includes(pkmn.index)) {
         state.filters_array.push(pkmn.index);
       }
+      if (preview) {
+        const p1 = state.pokedex[enc.pokemon_1];
+        const p2 = state.pokedex[enc.pokemon_2];
+        preview.img1.src = p1.sprite;
+        preview.img1.title = p1.name;
+        preview.img1.classList.add("active_sprite");
+
+        preview.img2.src = p2.sprite;
+        preview.img2.title = p2.name;
+        preview.img2.classList.add("active_sprite");
+      }
+    } else if (preview) {
+      preview.img1.src = SPRITE_UNKNOWN;
+      preview.img1.title = "";
+      preview.img1.classList.remove("active_sprite");
+
+      preview.img2.src = SPRITE_UNKNOWN;
+      preview.img2.title = "";
+      preview.img2.classList.remove("active_sprite");
     }
-  }
+  });
 
   refresh_filter_dropdown_options();
   render_teams();
