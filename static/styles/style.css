@@ -391,6 +391,44 @@ img.encounter_pokemon_div_type {
     border-color: var(--accent-red);
     color: var(--accent-red);
 }
+/* Split Save (V) & Cancel (X) buttons */
+.encounter_split_buttons {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+}
+
+.encounter_split_buttons .encounter_buttons {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 0.65rem;
+}
+
+.btn_save {
+    background-color: #2e7d32;
+    border-color: var(--accent-green);
+    color: #ffffff;
+}
+
+.btn_save:hover {
+    background-color: #388e3c;
+    border-color: #a5d6a7;
+}
+
+.btn_cancel {
+    background-color: rgba(239, 83, 80, 0.2);
+    border-color: var(--accent-red);
+    color: #ff8a80;
+}
+
+.btn_cancel:hover {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #ffffff;
+}
+
 
 /* Onglet Teams */
 /* Filter Slots with Pair Sprites Above */
