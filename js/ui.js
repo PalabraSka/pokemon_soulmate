@@ -21,12 +21,28 @@ export const tab_teams = document.getElementById("tablink_teams");
 const bt_menu_continue = document.getElementById("bt_menu_continue");
 const bt_menu_load = document.getElementById("bt_menu_load_run");
 
+// Optional: map generation keys to logo paths in static/images/ (or leave empty if none yet)
+const GENERATION_LOGOS = {
+  "generation-i": "./static/images/generations/generation-i.png",
+  "generation-ii": "./static/images/generations/generation-ii.png",
+  "generation-iii": "./static/images/generations/generation-iii.png",
+  "generation-iv": "./static/images/generations/generation-iv.png",
+  "generation-v": "./static/images/generations/generation-v.png",
+  "generation-vi": "./static/images/generations/generation-vi.png",
+  "generation-vii": "./static/images/generations/generation-vii.png",
+  "generation-viii": "./static/images/generations/generation-viii.png",
+  "generation-ix": "./static/images/generations/generation-ix.png"
+};
+
 export function load_datalist_generations() {
   const datalist = document.getElementById("datalist_generations");
   datalist.innerHTML = "";
   GENERATIONS_ARRAY.forEach(gen => {
     const option = document.createElement("option");
     option.value = gen;
+    if (GENERATION_LOGOS[gen]) {
+      option.dataset.icon = GENERATION_LOGOS[gen];
+    }
     datalist.appendChild(option);
   });
 }
@@ -37,6 +53,7 @@ export function load_datalist_pokedex() {
   state.pokedex.forEach(p => {
     const option = document.createElement("option");
     option.value = p.name;
+    option.dataset.icon = p.sprite; // Mini sprite attached here!
     datalist.appendChild(option);
   });
 }
