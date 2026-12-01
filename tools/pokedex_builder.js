@@ -16,8 +16,9 @@ const pokemon = {
   sprite: "",
   species: "",
   type1: null,
-  type2: null
-}
+  type2: null,
+  evolves_to: []
+};
 
 function pokemon_(pk_name, pk_sprite, pk_species, pk_type1, pk_type2=null) {
   this.name = pk_name
@@ -141,23 +142,54 @@ function fetch_pokemon_data(pokemon_variety, gen) {
     })
 }
 
-function get_first_evolution(pokemon, gen, poke_obj){
+function get_first_evolution(pokemon, gen, poke_obj) {
   fetch(pokemon.species.url)
     .then(response => response.json())
-    .then(function(pokeData){
-      if (!pokeData.evolution_chain.url) {
-        species = pokeData.name
-      } else {
-        fetch(pokeData.evolution_chain.url)
+    .then(function(pokeData) {
+      if (!pokeData.evolution_chain?.url) {
+        poke_obj.species = pokeData.name;
+        poke_obj.evolves_to = [];
+        pokedex.push(poke_obj);
+        return;
+      }
+
+      fetch(pokeData.evolution_chain.url)
         .then(response => response.json())
         .then(function(pokeData2) {
-          poke_obj.species = pokeData2.chain.species.name
-          //console.log(poke_obj)
-          pokedex.push(poke_obj)
-        })
-      }
-    })
+          poke_obj.species = pokeData2.chain.species.name;
+          poke_obj.evolves_to = extract_next_evolutions(
+            pokeData2.chain,
+            pokeData.name,
+            poke_obj.name
+          );
+          pokedex.push(poke_obj);
+        });
+    });
 }
+
+/**
+ * Walks PokeAPI's evolution_chain tree to find the immediate next evolutions
+ * for `species_name`, preserving regional suffixes (e.g. -alola, -galar, -hisui, -paldea).
+ */
+function extract_next_evolutions(chain_node, target_species, full_variety_name) {
+  if (!chain_node) return [];
+
+  // Detect regional suffix on the current Pokémon (e.g. "rattata-alola" -> "-alola")
+  const regional_match = full_variety_name.match(/-(alola|galar|hisui|paldea)$/);
+  const regional_suffix = regional_match ? regional_match[0] : "";
+
+  if (chain_node.species.name === target_species) {
+    return chain_node.evolves_to.map(next_node => next_node.species.name + regional_suffix);
+  }
+
+  for (const child of chain_node.evolves_to) {
+    const found = extract_next_evolutions(child, target_species, full_variety_name);
+    if (found.length > 0) return found;
+  }
+
+  return [];
+}
+
 
 function get_type_1(pokemon, gen) {
   if (pokemon.past_types["0"]) {
@@ -221,10 +253,28 @@ function check_dex_size(generation) {
 }
 
 function assign_pokemons_index() {
+  // Sort deterministically by National Dex ID from sprite URL, then assign index
+  pokedex.sort((a, b) => {
+    const idA = Number(a.sprite?.match(/\/(\d+)\.png$/)?.[1] ?? 99999);
+    const idB = Number(b.sprite?.match(/\/(\d+)\.png$/)?.[1] ?? 99999);
+    return idA - idB;
+  });
+
+  const valid_names = new Set(pokedex.map(p => p.name));
+
   for (let i = 0; i < pokedex.length; i++) {
-    pokedex[i].index = i
+    pokedex[i].index = i;
+    pokedex[i].evolves_to = (pokedex[i].evolves_to || [])
+      .map(evo_name => {
+        if (valid_names.has(evo_name)) return evo_name;
+        // Fallback if regional pre-evo evolves into standard form (e.g., cubone-alola -> marowak-alola)
+        const base_name = evo_name.replace(/-(alola|galar|hisui|paldea)$/, "");
+        return valid_names.has(base_name) ? base_name : null;
+      })
+      .filter(Boolean);
   }
 }
+
 
 function download_pokedex(exportObj, exportName){
   var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj));
