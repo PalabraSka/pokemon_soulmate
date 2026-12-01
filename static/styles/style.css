@@ -455,16 +455,44 @@ footer {
     background-color: var(--bg-card);
 }
 
+/* Custom Searchable Dropdown (flottant, lignes fixes, highlight clair) */
+.custom_dropdown_menu {
+    display: none;
+    position: fixed;
+    max-height: 216px; /* Exactement 6 lignes de 36px */
+    overflow-y: auto;
+    background-color: var(--bg-card);
+    border: 2px solid var(--accent-blue);
+    border-radius: 6px;
+    z-index: 9999;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+}
+
 .custom_dropdown_item {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    padding: 0 10px;
     font-size: 0.55rem;
     color: var(--text-main);
     cursor: pointer;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-left: 3px solid transparent;
+    transition: background-color 0.1s ease, border-left-color 0.1s ease;
+}
+
+.custom_dropdown_item:last-child {
+    border-bottom: none;
+}
+
+/* Highlight très visible au survol de la souris */
+.custom_dropdown_item:hover {
+    background-color: rgba(66, 165, 245, 0.25);
+    border-left: 3px solid var(--accent-blue);
+    color: #ffffff;
 }
 
 .custom_dropdown_icon {
@@ -473,4 +501,10 @@ footer {
     object-fit: contain;
     image-rendering: pixelated;
     flex-shrink: 0;
+}
+
+.custom_dropdown_text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
