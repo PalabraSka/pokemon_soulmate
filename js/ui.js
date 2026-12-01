@@ -3,6 +3,7 @@ import { save_data, fetch_pokedex } from './storage.js';
 import { get_generation_index } from './rules.js';
 import { render_encounters } from './encounters.js';
 import { render_teams } from './teams.js';
+import { get_generation_index, is_pokemon_dupe } from './rules.js';
 
 const pop_up = document.getElementById("pop-up_main");
 const pop_up_encounter = document.getElementById("pop-up_encounter");
@@ -49,14 +50,24 @@ export function load_datalist_generations() {
 
 export function load_datalist_pokedex() {
   const datalist = document.getElementById("datalist_pokedex");
+  if (!datalist) return;
   datalist.innerHTML = "";
+
+  const has_active_run = state.current_run_id >= 0 && state.runs[state.current_run_id];
+
   state.pokedex.forEach(p => {
     const option = document.createElement("option");
     option.value = p.name;
-    option.dataset.icon = p.sprite; // Mini sprite attached here!
+    option.dataset.icon = p.sprite;
+
+    if (has_active_run && is_pokemon_dupe(p)) {
+      option.dataset.badge = "DUPE";
+    }
+
     datalist.appendChild(option);
   });
 }
+
 
 export function load_menu() {
   bt_menu_continue.disabled = !(state.current_run_id >= 0 && state.current_run_id < state.runs.length);
