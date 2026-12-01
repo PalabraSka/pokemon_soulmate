@@ -87,37 +87,34 @@
     </div>
     
     <!-- Teams tab -->
-    <div class="tab" id="tab_teams">
-        <div class="teams_tab_filter">
-            <input type="text-input" id="teams_filter_1" class="filter-list" placeholder="Pokemon" list="encounters_pokemons_datalist" />
-            <input type="text-input" id="teams_filter_2" class="filter-list" placeholder="Pokemon" list="encounters_pokemons_datalist" />
-            <input type="text-input" id="teams_filter_3" class="filter-list" placeholder="Pokemon" list="encounters_pokemons_datalist" />
-            <input type="text-input" id="teams_filter_4" class="filter-list" placeholder="Pokemon" list="encounters_pokemons_datalist" />
-            <input type="text-input" id="teams_filter_5" class="filter-list" placeholder="Pokemon" list="encounters_pokemons_datalist" />
-        </div>
-
-        <datalist id="encounters_pokemons_datalist"></datalist>
-
-        <div id="teams_div" class="teams_div">
-            <div id="teams_div_6" class="teams_div_section">
-                <p>Teams of 6</p>
-            </div>
-            <div id="teams_div_5" class="teams_div_section">
-                <p>Teams of 5</p>
-            </div>
-            <div id="teams_div_4" class="teams_div_section">
-                <p>Teams of 4</p>
-            </div>
-            <div id="teams_div_3" class="teams_div_section">
-                <p>Teams of 3</p>
-            </div>
-            <div id="teams_div_2" class="teams_div_section">
-                <p>Teams of 2</p>
-            </div>
-            <div id="teams_div_1" class="teams_div_section">
-                <p>Teams of 1</p>
-            </div>
-        </div>
+   <div id="tab_teams" class="tab">
+  <!-- Live Filter Bar (no Filter button needed) -->
+      <div class="teams_tab_filter">
+        <input type="text" id="teams_filter_1" class="filter-list" list="encounters_pokemons_datalist" placeholder="Filter 1...">
+        <input type="text" id="teams_filter_2" class="filter-list" list="encounters_pokemons_datalist" placeholder="Filter 2...">
+        <input type="text" id="teams_filter_3" class="filter-list" list="encounters_pokemons_datalist" placeholder="Filter 3...">
+        <input type="text" id="teams_filter_4" class="filter-list" list="encounters_pokemons_datalist" placeholder="Filter 4...">
+        <input type="text" id="teams_filter_5" class="filter-list" list="encounters_pokemons_datalist" placeholder="Filter 5...">
+      </div>
+    
+      <!-- Team Sections (6 down to 1) -->
+      <h3 class="teams_section_header">Teams of 6</h3>
+      <div id="teams_div_6" class="teams_div"></div>
+    
+      <h3 class="teams_section_header">Teams of 5</h3>
+      <div id="teams_div_5" class="teams_div"></div>
+    
+      <h3 class="teams_section_header">Teams of 4</h3>
+      <div id="teams_div_4" class="teams_div"></div>
+    
+      <h3 class="teams_section_header">Teams of 3</h3>
+      <div id="teams_div_3" class="teams_div"></div>
+    
+      <h3 class="teams_section_header">Teams of 2</h3>
+      <div id="teams_div_2" class="teams_div"></div>
+    
+      <h3 class="teams_section_header">Teams of 1</h3>
+      <div id="teams_div_1" class="teams_div"></div>
     </div>
 
     <!-- script -->
