@@ -18,6 +18,7 @@ import {
   init_encounter_listeners
 } from './js/encounters.js';
 import { build_filter_array } from './js/teams.js';
+import { init_all_dropdowns } from './js/dropdown.js';
 
 // Exposition des fonctions pour les attributs onclick/onchange du HTML
 Object.assign(window, {
@@ -40,6 +41,7 @@ async function load_page() {
   init_encounter_listeners();
   close_all_pop_ups();
   load_menu();
+  init_all_dropdowns();
 
   if (state.current_run_id === -1) {
     tab_encounters.disabled = true;
