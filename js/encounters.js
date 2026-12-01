@@ -69,7 +69,7 @@ function build_encounter_card(enc, idx) {
   btn_edit.onclick = () => start_inline_edit(idx);
 
   const btn_state = document.createElement("button");
-  btn_state.textContent = enc.alive ? "Kill" : "Revive";
+  btn_state.textContent = enc.alive ? "KO" : "Revive";
   btn_state.className = enc.alive ? "encounter_buttons btn_kill" : "encounter_buttons btn_revive";
   btn_state.onclick = () => toggle_encounter_state(idx);
 
