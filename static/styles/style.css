@@ -381,6 +381,7 @@ img.encounter_pokemon_div_type {
     flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
+    align-items: center;
     margin-bottom: 1.5rem;
     padding: 12px;
     background-color: var(--bg-card);
@@ -389,60 +390,124 @@ img.encounter_pokemon_div_type {
 }
 
 .filter-list {
-    width: 150px;
+    width: 145px;
+}
+
+#tab_teams h2, #tab_teams h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--accent-blue);
+    font-size: 0.75rem;
 }
 
 .teams_div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
     gap: 12px;
-    padding: 10px 0 24px 0;
+    padding: 6px 0 16px 0;
+}
+
+.teams_empty_msg {
+    color: var(--text-muted);
+    font-size: 0.55rem;
+    font-style: italic;
+    padding: 8px 0;
 }
 
 .team_ {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 12px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 10px;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
 }
 
 .team_:hover {
     background-color: var(--bg-card-hover);
     border-color: var(--accent-blue);
+    transform: translateY(-1px);
 }
 
-.team_player_1, .team_player_2 {
+.team_labels_col {
     display: flex;
-    align-items: center;
-    background-color: var(--bg-input);
-    padding: 4px 8px;
-    border-radius: 6px;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 92px;
+    width: 78px;
+    flex-shrink: 0;
+    padding: 6px 0;
+    border-right: 1px solid var(--border-color);
 }
 
-.team_player_infos {
-    width: 85px;
-    font-size: 0.55rem;
-    color: var(--text-muted);
+.team_player_name {
+    font-size: 0.5rem;
+    color: var(--text-main);
+    width: 72px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.team_pokemon_div {
+.team_link_divider {
+    font-size: 0.4rem;
+    color: var(--accent-red);
+    letter-spacing: 1px;
+}
+
+.team_pairs_row {
     display: flex;
     align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+}
+
+.team_pair_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 2px 4px;
+    min-width: 44px;
+}
+
+.team_pair_connector {
+    width: 60%;
+    height: 1px;
+    background-color: rgba(239, 83, 80, 0.4);
+}
+
+.team_pokemon_slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .team_pokemon_div_img {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     object-fit: contain;
     image-rendering: pixelated;
 }
+
+.btn_show_more_teams {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 8px;
+    padding: 10px 20px;
+    background-color: var(--bg-card);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+}
+
 
 /* Footer */
 footer {
