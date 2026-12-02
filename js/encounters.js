@@ -236,23 +236,6 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   `;
   div.appendChild(types_div);
 
-  // Center: Sprite
-  const img2 = document.createElement("img");
-  img2.src = p.sprite;
-  img2.className = "encounter_pokemon_div_img";
-  img2.title = p.name;
-  div.appendChild(img2);
-
-  // Right side: Types
-  const t2 = p.type2 ?? TYPE_UNKNOWN;
-  const types_div = document.createElement("div");
-  types_div.className = "encounter_div_types";
-  types_div.innerHTML = `
-    <img src="${TYPES_LOCATION}${p.type1}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
-    <img src="${TYPES_LOCATION}${t2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
-  `;
-  div.appendChild(types_div);
-
   return div;
 }
 
