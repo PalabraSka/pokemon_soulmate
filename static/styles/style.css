@@ -151,6 +151,42 @@ input:focus {
     border-color: var(--accent-blue);
 }
 
+/* Floating Back-to-Top Button */
+.btn_scroll_top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 2px solid var(--accent-blue);
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    z-index: 15;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn_scroll_top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.btn_scroll_top:hover {
+    background-color: var(--accent-blue);
+    color: var(--bg-main);
+    transform: translateY(-2px);
+}
+
+
 /* Pop-ups (Nouvelle Run) */
 .pop-up {
     background: rgba(10, 12, 18, 0.8);
