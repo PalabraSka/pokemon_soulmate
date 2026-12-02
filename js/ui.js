@@ -87,7 +87,14 @@ export function load_datalist_pokedex(exclude_encounter_idx = -1) {
 
   const has_active_run = state.current_run_id >= 0 && state.runs[state.current_run_id];
 
-  state.pokedex.forEach(p => {
+  const sorted_pokedex = [...state.pokedex].sort((a, b) => {
+    if (!has_active_run) return 0;
+    const a_dupe = is_pokemon_dupe(a, exclude_encounter_idx) ? 1 : 0;
+    const b_dupe = is_pokemon_dupe(b, exclude_encounter_idx) ? 1 : 0;
+    return a_dupe - b_dupe;
+  });
+
+  sorted_pokedex.forEach(p => {
     const option = document.createElement("option");
     option.value = p.name;
     option.dataset.icon = p.sprite;
@@ -99,7 +106,6 @@ export function load_datalist_pokedex(exclude_encounter_idx = -1) {
     datalist.appendChild(option);
   });
 }
-
 
 
 export function load_menu() {
