@@ -172,6 +172,7 @@ export function open_tab(evt, tab_name) {
   document.getElementById(tab_name).style.display = "block";
   evt.currentTarget.className += " active";
 
+  window.scrollTo({ top: 0, behavior: "instant" });
   update_scroll_top_button();
 }
 
