@@ -190,7 +190,7 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   div.className = "encounter_pokemon_div";
 
   // Left side (opposite typing): Custom "UP" Evolve button if evolutions exist & Pokémon is alive
-    const evolutions = is_alive ? get_available_evolutions(p) : [];
+  const evolutions = is_alive ? get_available_evolutions(p) : [];
   if (evolutions.length > 0) {
     const btn_evo = document.createElement("button");
     btn_evo.type = "button";
@@ -201,9 +201,7 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
 
     btn_evo.innerHTML = `
       <svg class="btn_evolve_icon" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">
-        <!-- Pixel Up Arrow -->
         <path d="M5 1h1v1H5zM4 2h3v1H4zM3 3h5v1H3zM2 4h7v1H2z" fill="currentColor"/>
-        <!-- Pixel "UP" Text -->
         <path d="M1 6h1v3h2V6h1v4H1zM6 6h4v3H7v2H6zm1 1v1h2V7z" fill="currentColor"/>
       </svg>
     `;
@@ -221,7 +219,26 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
     div.appendChild(btn_evo);
   }
 
-  }
+  // Center: Sprite
+  const img = document.createElement("img");
+  img.src = p.sprite;
+  img.className = "encounter_pokemon_div_img";
+  img.title = p.name;
+  div.appendChild(img);
+
+  // Right side: Types
+  const t2 = p.type2 ?? TYPE_UNKNOWN;
+  const types_div = document.createElement("div");
+  types_div.className = "encounter_div_types";
+  types_div.innerHTML = `
+    <img src="${TYPES_LOCATION}${p.type1}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
+    <img src="${TYPES_LOCATION}${t2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
+  `;
+  div.appendChild(types_div);
+
+  return div;
+}
+
 
   // Center: Sprite
   const img = document.createElement("img");
