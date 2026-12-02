@@ -1,120 +1,165 @@
-const API_URL = "https://pokeapi.com/api/v2/";
-const GENERATIONS_ARRAY = [
-  "generation-i", "generation-ii", "generation-iii",
-  "generation-iv", "generation-v", "generation-vi",
-  "generation-vii", "generation-viii", "generation-ix"
-];
-const GENERATIONS_NB = 9;
+const API_URL = "https://pokeapi.co/api/v2/";
+const TOTAL_SPECIES = 1025;
 
-// Helper: Fetch JSON with simple retry for PokeAPI rate limits
+const EXCLUDED_VERSIONS = new Set([
+  "colosseum", "xd", "the-isle-of-armor", "the-crown-tundra",
+  "the-teal-mask", "the-indigo-disk"
+]);
+
+const status_el = document.getElementById("status");
+const btn_build = document.getElementById("btn_build");
+
+function log(msg) {
+  status_el.textContent = msg;
+  console.log(msg);
+}
+
 async function fetch_json(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.json();
 }
 
-// Helper: Clean up PokeAPI slugs (e.g., "kanto-route-2-south-towards-viridian-city" -> "Kanto Route 2")
-function format_location_name(area_slug) {
-  return area_slug
-    .replace(/-area$/, "")
+function format_name(slug) {
+  return slug
     .split("-")
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
 
-/**
- * Builds and downloads a JSON file for a given PokeAPI version slug (e.g., "silver", "emerald", "black-2")
- */
-async function build_game_data(version_slug) {
-  console.log(`Building game data for: ${version_slug}...`);
+async function build_all_games() {
+  btn_build.disabled = true;
 
-  // 1. Fetch Version & Version Group (for generation + twin)
-  const version_data = await fetch_json(`${API_URL}version/${version_slug}`);
-  const version_group = await fetch_json(version_data.version_group.url);
+  try {
+    log("Step 1/4: Fetching all game versions...");
+    const version_list = await fetch_json(`${API_URL}version?limit=100`);
 
-  const generation = version_group.generation.name;
-  const gen_index = GENERATIONS_ARRAY.indexOf(generation);
+    const games_db = {};
+    const version_group_cache = new Map();
 
-  // Deduce twin from version_group.versions (e.g. gold <-> silver, null for emerald/platinum)
-  const other_versions = version_group.versions
-    .map(v => v.name)
-    .filter(name => name !== version_slug);
-  const twin = other_versions.length === 1 ? other_versions[0] : null;
+    for (const v of version_list.results) {
+      if (EXCLUDED_VERSIONS.has(v.name)) continue;
 
-  // 2. Count total species up to this generation
-  let max_species_id = 0;
-  for (let i = 0; i <= gen_index; i++) {
-    max_species_id += GENERATIONS_NB[i];
-  }
+      const v_data = await fetch_json(v.url);
+      const vg_url = v_data.version_group.url;
 
-  // 3. Query /pokemon/{id}/encounters in batches to avoid browser connection stalls
-  const locations_map = new Map(); // location_name -> Set of pokemon names
-  const BATCH_SIZE = 30;
+      if (!version_group_cache.has(vg_url)) {
+        version_group_cache.set(vg_url, await fetch_json(vg_url));
+      }
+      const vg_data = version_group_cache.get(vg_url);
 
-  for (let start = 1; start <= max_species_id; start += BATCH_SIZE) {
-    const batch = [];
-    for (let id = start; id < start + BATCH_SIZE && id <= max_species_id; id++) {
-      batch.push(
-        fetch_json(`${API_URL}pokemon/${id}/encounters`)
-          .then(encounters => ({ id, encounters }))
-          .catch(() => null)
-      );
+      const other_versions = vg_data.versions
+        .map(item => item.name)
+        .filter(name => name !== v.name && !EXCLUDED_VERSIONS.has(name));
+
+      games_db[v.name] = {
+        game: v.name,
+        generation: vg_data.generation.name,
+        twin: other_versions.length === 1 ? other_versions[0] : null,
+        locations_map: new Map()
+      };
     }
 
-    const results = await Promise.all(batch);
+    log("Step 2/4: Fetching Pokémon species names...");
+    const species_names = new Array(TOTAL_SPECIES + 1);
+    const all_species = await fetch_json(`${API_URL}pokemon-species?limit=${TOTAL_SPECIES}`);
+    all_species.results.forEach((sp, idx) => {
+      species_names[idx + 1] = sp.name;
+    });
 
-    for (const item of results) {
-      if (!item || !item.encounters.length) continue;
+    const area_to_location_cache = new Map();
+    const BATCH_SIZE = 40;
 
-      // Get species/pokemon name from first encounter or fetch species name
-      const species_data = await fetch_json(`${API_URL}pokemon-species/${item.id}`);
-      const pkmn_name = species_data.name;
+    for (let start = 1; start <= TOTAL_SPECIES; start += BATCH_SIZE) {
+      const end = Math.min(start + BATCH_SIZE - 1, TOTAL_SPECIES);
+      log(`Step 3/4: Fetching encounters for Pokémon #${start} – #${end} of ${TOTAL_SPECIES}...`);
 
-      for (const loc_entry of item.encounters) {
-        const appears_in_version = loc_entry.version_details.some(
-          vd => vd.version.name === version_slug
+      const batch = [];
+      for (let id = start; id <= end; id++) {
+        batch.push(
+          fetch_json(`${API_URL}pokemon/${id}/encounters`)
+            .then(data => ({ id, data }))
+            .catch(() => ({ id, data: [] }))
         );
+      }
 
-        if (appears_in_version) {
-          // Use the parent location name (strips sub-areas like "-1f", "-area", etc.)
-          const area_data = await fetch_json(loc_entry.location_area.url);
-          const loc_name = format_location_name(area_data.location.name);
+      const results = await Promise.all(batch);
 
-          if (!locations_map.has(loc_name)) {
-            locations_map.set(loc_name, new Set());
+      const missing_areas = new Set();
+      for (const { data } of results) {
+        for (const entry of data) {
+          if (!area_to_location_cache.has(entry.location_area.url)) {
+            missing_areas.add(entry.location_area.url);
           }
-          locations_map.get(loc_name).add(pkmn_name);
+        }
+      }
+
+      await Promise.all(
+        Array.from(missing_areas).map(async area_url => {
+          const area_data = await fetch_json(area_url);
+          area_to_location_cache.set(area_url, format_name(area_data.location.name));
+        })
+      );
+
+      for (const { id, data } of results) {
+        if (!data.length) continue;
+        const pkmn_name = species_names[id];
+
+        for (const entry of data) {
+          const loc_name = area_to_location_cache.get(entry.location_area.url);
+
+          for (const vd of entry.version_details) {
+            const game_entry = games_db[vd.version.name];
+            if (!game_entry) continue;
+
+            if (!game_entry.locations_map.has(loc_name)) {
+              game_entry.locations_map.set(loc_name, new Set());
+            }
+            game_entry.locations_map.get(loc_name).add(pkmn_name);
+          }
         }
       }
     }
-    console.log(`Processed ${Math.min(start + BATCH_SIZE - 1, max_species_id)} / ${max_species_id} Pokémon...`);
+
+    log("Step 4/4: Formatting and downloading games.json...");
+    const final_output = {};
+
+    for (const [slug, data] of Object.entries(games_db)) {
+      const locations = Array.from(data.locations_map.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, pkmn_set]) => ({
+          name,
+          encounters: Array.from(pkmn_set)
+        }));
+
+      final_output[slug] = {
+        game: data.game,
+        generation: data.generation,
+        twin: data.twin,
+        locations
+      };
+    }
+
+    download_json(final_output, "games");
+    log(`Done! Downloaded games.json with ${Object.keys(final_output).length} games.`);
+  } catch (err) {
+    log(`Error: ${err.message}`);
+    console.error(err);
+  } finally {
+    btn_build.disabled = false;
   }
-
-  // 4. Format final output object
-  const locations = Array.from(locations_map.entries())
-    .sort(([locA], [locB]) => locA.localeCompare(locB))
-    .map(([location, pkmn_set]) => ({
-      name: location,
-      encounters: Array.from(pkmn_set)
-    }));
-
-  const game_json = {
-    game: version_slug,
-    generation,
-    twin,
-    locations
-  };
-
-  console.log("Done!", game_json);
-  download_json(game_json, version_slug);
 }
 
 function download_json(obj, filename) {
-  const data_str = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obj, null, 2));
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = data_str;
+  a.href = url;
   a.download = `${filename}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  URL.revokeObjectURL(url);
 }
+
+btn_build.addEventListener("click", build_all_games);
