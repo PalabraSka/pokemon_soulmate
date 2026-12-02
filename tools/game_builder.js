@@ -1,4 +1,4 @@
-const API_URL = "https://pokeapi.co";
+const API_URL = "https://pokeapi.com/api/v2/";
 const GENERATIONS_ARRAY = [
   "generation-i", "generation-ii", "generation-iii",
   "generation-iv", "generation-v", "generation-vi",
