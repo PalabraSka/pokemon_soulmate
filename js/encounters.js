@@ -226,15 +226,17 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   img.title = p.name;
   div.appendChild(img);
 
-  // Right side: Types
-  const t2 = p.type2 ?? TYPE_UNKNOWN;
+  // Right side: Types (only render type2 if present)
   const types_div = document.createElement("div");
   types_div.className = "encounter_div_types";
   types_div.innerHTML = `
     <img src="${TYPES_LOCATION}${p.type1}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
-    <img src="${TYPES_LOCATION}${t2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">
+    ${p.type2 && p.type2 !== TYPE_UNKNOWN
+      ? `<img src="${TYPES_LOCATION}${p.type2}${TYPES_FORMAT}" class="encounter_pokemon_div_type">`
+      : ""}
   `;
   div.appendChild(types_div);
+
 
   return div;
 }
