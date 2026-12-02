@@ -236,10 +236,6 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   `;
   div.appendChild(types_div);
 
-  return div;
-}
-
-
   // Center: Sprite
   const img = document.createElement("img");
   img.src = p.sprite;
