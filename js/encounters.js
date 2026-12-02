@@ -237,11 +237,11 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   div.appendChild(types_div);
 
   // Center: Sprite
-  const img = document.createElement("img");
-  img.src = p.sprite;
-  img.className = "encounter_pokemon_div_img";
-  img.title = p.name;
-  div.appendChild(img);
+  const img2 = document.createElement("img");
+  img2.src = p.sprite;
+  img2.className = "encounter_pokemon_div_img";
+  img2.title = p.name;
+  div.appendChild(img2);
 
   // Right side: Types
   const t2 = p.type2 ?? TYPE_UNKNOWN;
