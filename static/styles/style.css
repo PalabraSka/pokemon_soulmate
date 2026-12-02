@@ -282,6 +282,7 @@ button.pop-up_new_run_elements {
 /* Onglet Encounters (Cartes & Édition en ligne) */
 #new_encounter_button {
     display: block;
+    display: none;
     width: 100%;
     max-width: 320px;
     margin: 0.5rem auto 2rem auto; /* 2rem d'espace en bas pour le détacher de la liste */
@@ -296,6 +297,39 @@ button.pop-up_new_run_elements {
 #new_encounter_button:hover {
     background-color: var(--accent-red-hover);
 }
+
+/* Hollow Dashed "+ New Encounter" Card anchored at the bottom of the list */
+.encounter_add_card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+    min-height: 76px;
+    padding: 16px;
+    background-color: transparent;
+    border: 2px dashed var(--border-color);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s ease;
+}
+
+.encounter_add_card:hover {
+    background-color: rgba(239, 83, 80, 0.08);
+    border-color: var(--accent-red);
+    color: var(--text-main);
+    transform: translateY(-1px);
+}
+
+.encounter_add_plus {
+    font-size: 0.9rem;
+    color: var(--accent-red);
+}
+
 
 #encounters_div {
     display: flex;
