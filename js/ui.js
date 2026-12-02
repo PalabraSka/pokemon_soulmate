@@ -34,6 +34,39 @@ const GENERATION_LOGOS = {
   "generation-ix": "./static/images/generations/generation-ix.png"
 };
 
+// --- Back to Top Button ---
+const btn_scroll_top = document.createElement("button");
+btn_scroll_top.id = "btn_scroll_top";
+btn_scroll_top.className = "btn_scroll_top";
+btn_scroll_top.type = "button";
+btn_scroll_top.title = "Back to top";
+btn_scroll_top.setAttribute("aria-label", "Back to top");
+btn_scroll_top.innerHTML = `
+  <svg width="16" height="16" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">
+    <path d="M5 1h1v1H5zM4 2h3v1H4zM3 3h5v1H3zM2 4h7v1H2zM4 5h3v5H4z" fill="currentColor"/>
+  </svg>
+`;
+
+btn_scroll_top.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.body.appendChild(btn_scroll_top);
+
+function update_scroll_top_button() {
+  const on_allowed_tab =
+    tab_encounters.classList.contains("active") ||
+    tab_teams.classList.contains("active");
+
+  if (on_allowed_tab && window.scrollY > 200) {
+    btn_scroll_top.classList.add("visible");
+  } else {
+    btn_scroll_top.classList.remove("visible");
+  }
+}
+
+window.addEventListener("scroll", update_scroll_top_button, { passive: true });
+
 export function load_datalist_generations() {
   const datalist = document.getElementById("datalist_generations");
   datalist.innerHTML = "";
@@ -138,4 +171,7 @@ export function open_tab(evt, tab_name) {
 
   document.getElementById(tab_name).style.display = "block";
   evt.currentTarget.className += " active";
+
+  update_scroll_top_button();
 }
+
