@@ -32,18 +32,19 @@ export function render_encounters() {
       });
     }
 
-    // Si cette carte est celle en cours d'édition, on affiche le formulaire en ligne
-    if (editing_idx === idx) {
-      encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, false));
+      // Nouvelle rencontre (editing_idx === -1) ou carte vide "+ New Encounter" en bas de la liste
+    if (editing_idx === -1) {
+      encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, true));
     } else {
-      encounters_div.appendChild(build_encounter_card(enc, idx));
+      const add_card = document.createElement("button");
+      add_card.type = "button";
+      add_card.className = "encounter_add_card";
+      add_card.innerHTML = `<span class="encounter_add_plus">+</span> New Encounter`;
+      add_card.onclick = () => start_inline_edit(-1);
+      encounters_div.appendChild(add_card);
     }
-  });
 
-  // Nouvelle rencontre (editing_idx === -1) affichée tout en bas de la liste
-  if (editing_idx === -1) {
-    encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, true));
-  }
+  });
 }
 
 // Carte d'affichage normal
