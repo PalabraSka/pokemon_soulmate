@@ -4,7 +4,7 @@ const GENERATIONS_ARRAY = [
   "generation-iv", "generation-v", "generation-vi",
   "generation-vii", "generation-viii", "generation-ix"
 ];
-const GENERATIONS_NB =;
+const GENERATIONS_NB = 9;
 
 // Helper: Fetch JSON with simple retry for PokeAPI rate limits
 async function fetch_json(url) {
