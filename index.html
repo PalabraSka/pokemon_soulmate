@@ -81,21 +81,22 @@
             </div>
         </div>
 
-        <div id="pop-up_manage_runs" class="manage_runs_dialog" role="dialog" aria-modal="true" aria-labelledby="manage_runs_title">
-            <header class="manage_runs_header">
-                <h2 id="manage_runs_title">Manage runs</h2>
-                <button type="button" class="manage_runs_close" onclick="close_all_pop_ups()" aria-label="Close">×</button>
-            </header>
-            <div class="manage_runs_toolbar">
-                <label class="manage_runs_import">
-                    Import run
-                    <input type="file" id="import_run_file" accept=".json,application/json" />
-                </label>
+        <div id="pop-up_manage_runs" class="manage_runs_dialog">
+            <div class="manage_runs_header">
+                <h2>Manage runs</h2>
+                <div class="manage_runs_header_actions">
+                    <label class="manage_runs_import" title="Import a run JSON file">
+                        + Import
+                        <input type="file" id="import_run_file" accept=".json,application/json">
+                    </label>
+                    <button type="button" class="manage_runs_close" onclick="close_all_pop_ups()" aria-label="Close">×</button>
+                </div>
             </div>
+
             <div id="manage_runs_list" class="manage_runs_list"></div>
         </div>
-        
     </div>
+</div>
 
     <!-- Title + header -->
     <div class="header_main">
