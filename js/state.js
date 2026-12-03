@@ -1,10 +1,10 @@
 export const state = {
   runs: [],
   pokedex: [],
+  games: {},
   pokemon_pool: [],
   current_run_id: -1,
-  filters_array: [],
-  pop_up_encounter_object: null
+  filters_array: []
 };
 
 export const run_template = {
@@ -13,8 +13,17 @@ export const run_template = {
   player_1: "Player 1",
   player_2: "Player 2",
   is_active: false,
+  game_key: "free-run",
+  player_1_version: "",
+  player_2_version: "",
   generation_index: "",
   pokedex_key: "",
+  rules: {
+    type_clause: true,
+    team_type_clause: true,
+    species_clause: true,
+    random_encounters: false
+  },
   encounters: [],
   teams: []
 };

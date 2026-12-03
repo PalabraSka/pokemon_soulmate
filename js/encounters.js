@@ -1,16 +1,16 @@
 import { state, encounter_template, TYPES_LOCATION, TYPES_FORMAT, TYPE_UNKNOWN, SPRITE_UNKNOWN } from './state.js';
 import { save_data } from './storage.js';
-import { get_pokemon_data, check_encounter_location, check_encounter_name, is_encounter_valid, get_available_evolutions } from './rules.js';
+import { get_pokemon_data, is_pokemon_dupe, check_encounter_location, check_encounter_name, is_encounter_valid, get_available_evolutions } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
 import { attach_searchable_dropdown } from './dropdown.js';
-import { load_datalist_pokedex } from './ui.js';
 
 const encounters_div = document.getElementById("encounters_div");
 const encounters_pokemons_datalist = document.getElementById("encounters_pokemons_datalist");
 
 let editing_idx = null; // Index de la carte en cours d'édition (-1 pour une nouvelle rencontre)
+let draft_encounter = null;
 
-export function render_encounters() {
+export function render_encounters(animation_target = null) {
   encounters_div.innerHTML = "";
   const current_run = state.runs[state.current_run_id];
   if (!current_run) return;
@@ -34,15 +34,15 @@ export function render_encounters() {
 
     // Si cette carte est celle en cours d'édition, on affiche le formulaire en ligne
     if (editing_idx === idx) {
-      encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, false));
+      encounters_div.appendChild(build_inline_editor(draft_encounter));
     } else {
-      encounters_div.appendChild(build_encounter_card(enc, idx));
+      encounters_div.appendChild(build_encounter_card(enc, idx, animation_target));
     }
   });
 
   // Tout en bas de la liste (en dehors de la boucle) : éditeur si nouvelle rencontre, sinon carte vide
   if (editing_idx === -1) {
-    encounters_div.appendChild(build_inline_editor(state.pop_up_encounter_object, true));
+    encounters_div.appendChild(build_inline_editor(draft_encounter));
   } else if (editing_idx === null) {
     const add_card = document.createElement("button");
     add_card.type = "button";
@@ -54,7 +54,7 @@ export function render_encounters() {
 }
 
 // Carte d'affichage normal
-function build_encounter_card(enc, idx) {
+function build_encounter_card(enc, idx, animation_target) {
   const container = document.createElement("div");
   container.className = enc.alive ? "encounter_" : "encounter_ encounter_dead";
 
@@ -84,8 +84,8 @@ function build_encounter_card(enc, idx) {
   div_buttons.append(btn_edit, btn_state);
   container.append(
   infos,
-  build_pokemon_display(p1, idx, 1, enc.alive),
-  build_pokemon_display(p2, idx, 2, enc.alive),
+  build_pokemon_display(p1, idx, 1, enc.alive, animation_target),
+  build_pokemon_display(p2, idx, 2, enc.alive, animation_target),
   div_buttons
 );
 
@@ -93,9 +93,10 @@ function build_encounter_card(enc, idx) {
 }
 
 // Formulaire d'édition directe dans la carte
-function build_inline_editor(draft_enc, is_new) {
+function build_inline_editor(draft_enc) {
   const container = document.createElement("div");
   container.className = "encounter_ encounter_editing";
+  const run = state.runs[state.current_run_id];
 
   // Colonne Infos (Lieu + Surnom)
   const infos = document.createElement("div");
@@ -106,7 +107,6 @@ function build_inline_editor(draft_enc, is_new) {
   input_loc.placeholder = "Location (ex: Route 1)";
   input_loc.value = draft_enc.location;
   input_loc.className = "inline_input";
-  input_loc.addEventListener("input", () => { draft_enc.location = input_loc.value; });
 
   const input_name = document.createElement("input");
   input_name.type = "text";
@@ -115,12 +115,28 @@ function build_inline_editor(draft_enc, is_new) {
   input_name.className = "inline_input";
   input_name.addEventListener("input", () => { draft_enc.name = input_name.value; });
 
-  infos.append(input_loc, input_name);
-  attach_searchable_dropdown(input_loc);
+  if (run.game_key !== "free-run") {
+    const location_list = document.createElement("datalist");
+    location_list.id = "encounter_locations_datalist";
+    input_loc.setAttribute("list", location_list.id);
+    fill_location_datalist(location_list, draft_enc.idx);
+    infos.append(input_loc, location_list, input_name);
+  } else {
+    infos.append(input_loc, input_name);
+  }
 
   // Slots Pokémon 1 & 2 avec aperçu instantané
-  const slot1 = build_pokemon_editor_slot(1, draft_enc);
-  const slot2 = build_pokemon_editor_slot(2, draft_enc);
+  let refresh_pokemon_options = () => {};
+  const slot1 = build_pokemon_editor_slot(1, draft_enc, () => refresh_pokemon_options());
+  const slot2 = build_pokemon_editor_slot(2, draft_enc, () => refresh_pokemon_options());
+  refresh_pokemon_options = () => {
+    slot1.refresh_options();
+    slot2.refresh_options();
+  };
+  input_loc.addEventListener("input", () => {
+    draft_enc.location = input_loc.value;
+    refresh_pokemon_options();
+  });
 
   // Boutons Save / Cancel
   const div_buttons = document.createElement("div");
@@ -138,15 +154,20 @@ function build_inline_editor(draft_enc, is_new) {
 
   div_buttons.append(btn_save, btn_cancel);
   container.append(infos, slot1.element, slot2.element, div_buttons);
+  if (run.game_key !== "free-run") attach_searchable_dropdown(input_loc);
+  attach_searchable_dropdown(slot1.input);
+  attach_searchable_dropdown(slot2.input);
   return container;
 }
 
-function build_pokemon_editor_slot(slot_num, draft_enc) {
+function build_pokemon_editor_slot(slot_num, draft_enc, on_pokemon_change) {
   const pkmn_idx = slot_num === 1 ? draft_enc.pokemon_1 : draft_enc.pokemon_2;
   const initial_pkmn = pkmn_idx !== null && pkmn_idx >= 0 ? state.pokedex[pkmn_idx] : null;
 
   const wrapper = document.createElement("div");
   wrapper.className = "encounter_pokemon_div editing_slot";
+  const datalist = document.createElement("datalist");
+  datalist.id = `encounter_pokedex_player_${slot_num}`;
 
   const preview_row = document.createElement("div");
   preview_row.className = "editing_preview_row";
@@ -171,7 +192,7 @@ function build_pokemon_editor_slot(slot_num, draft_enc) {
 
   const input = document.createElement("input");
   input.type = "text";
-  input.setAttribute("list", "datalist_pokedex");
+  input.setAttribute("list", datalist.id);
   input.placeholder = `Pokemon ${slot_num}`;
   input.value = initial_pkmn ? initial_pkmn.name : "";
   input.className = "inline_input inline_pkmn_input";
@@ -184,15 +205,72 @@ function build_pokemon_editor_slot(slot_num, draft_enc) {
       t2.src = `${TYPES_LOCATION}${p.type2 ?? TYPE_UNKNOWN}${TYPES_FORMAT}`;
       if (slot_num === 1) draft_enc.pokemon_1 = p.index;
       else draft_enc.pokemon_2 = p.index;
+      on_pokemon_change();
     }
   });
 
-  wrapper.append(preview_row, input);
-  attach_searchable_dropdown(input);
-  return { element: wrapper, input };
+  wrapper.append(preview_row, input, datalist);
+  const refresh_options = () => fill_pokemon_datalist(datalist, slot_num, draft_enc);
+  refresh_options();
+  return { element: wrapper, input, refresh_options };
 }
 
-function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
+function fill_location_datalist(datalist, exclude_encounter_idx) {
+  const run = state.runs[state.current_run_id];
+  const locations_by_name = new Map();
+  [run.player_1_version, run.player_2_version].forEach(version => {
+    const game = state.games[version];
+    game?.locations?.forEach(location => {
+      if (!locations_by_name.has(location.name)) locations_by_name.set(location.name, location);
+    });
+  });
+
+  datalist.replaceChildren();
+  [...locations_by_name.keys()].sort().forEach(location_name => {
+    const option = document.createElement("option");
+    option.value = location_name;
+    if (run.encounters.some((enc, idx) => idx !== exclude_encounter_idx && enc.location === location_name)) {
+      option.dataset.badge = "DONE";
+    }
+    datalist.appendChild(option);
+  });
+}
+
+function fill_pokemon_datalist(datalist, slot_num, draft_enc) {
+  const run = state.runs[state.current_run_id];
+  const version = slot_num === 1 ? run.player_1_version : run.player_2_version;
+  const is_game_run = run.game_key !== "free-run";
+  const location = state.games[version]?.locations?.find(item => item.name === draft_enc.location);
+  const available_names = !is_game_run || run.rules?.random_encounters || !draft_enc.location
+    ? null
+    : new Set(location?.encounters || []);
+
+  const pokemon_list = [...state.pokedex].map(pokemon => ({
+    pokemon,
+    is_available: !available_names || available_names.has(pokemon.name)
+  }));
+  pokemon_list.sort((a, b) => Number(b.is_available) - Number(a.is_available));
+
+  datalist.replaceChildren();
+  pokemon_list.forEach(({ pokemon, is_available }) => {
+    const option = document.createElement("option");
+    option.value = pokemon.name;
+    option.dataset.icon = pokemon.sprite;
+    if (is_pokemon_dupe(pokemon, slot_num, draft_enc.idx)) {
+      option.dataset.badge = "DUPE";
+    }
+
+    const other_idx = slot_num === 1 ? draft_enc.pokemon_2 : draft_enc.pokemon_1;
+    const other_pokemon = state.pokedex[other_idx];
+    if (run.rules?.species_clause && other_pokemon?.species === pokemon.species) {
+      option.dataset.badge = "DUPE";
+    }
+    if (available_names && !is_available) option.dataset.muted = "true";
+    datalist.appendChild(option);
+  });
+}
+
+function build_pokemon_display(p, enc_idx, slot_num, is_alive, animation_target) {
   const div = document.createElement("div");
   div.className = "encounter_pokemon_div";
 
@@ -229,7 +307,9 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
   // Center: Sprite
   const img = document.createElement("img");
   img.src = p.sprite;
-  img.className = "encounter_pokemon_div_img";
+  img.className = animation_target?.encounter_idx === enc_idx && animation_target.slot_num === slot_num
+    ? "encounter_pokemon_div_img pokemon_evolving"
+    : "encounter_pokemon_div_img";
   img.title = p.name;
   div.appendChild(img);
 
@@ -249,14 +329,28 @@ function build_pokemon_display(p, enc_idx, slot_num, is_alive) {
 }
 
 function evolve_pokemon_slot(enc_idx, slot_num, new_pkmn_idx) {
-  const enc = state.runs[state.current_run_id].encounters[enc_idx];
+  const run = state.runs[state.current_run_id];
+  const enc = run.encounters[enc_idx];
   if (!enc) return;
+
+  const pokemon = state.pokedex[new_pkmn_idx];
+  if (is_pokemon_dupe(pokemon, slot_num, enc_idx)) {
+    return alert(`Player ${slot_num} already has this species !`);
+  }
+  const partner_idx = slot_num === 1 ? enc.pokemon_2 : enc.pokemon_1;
+  const partner = state.pokedex[partner_idx];
+  if (run.rules?.species_clause && partner.species === pokemon.species) {
+    return alert("Both pokemons share the same species !");
+  }
+  if (run.rules?.type_clause && partner.type1 === pokemon.type1) {
+    return alert("Both pokemons share the same type 1 !");
+  }
 
   if (slot_num === 1) enc.pokemon_1 = new_pkmn_idx;
   else enc.pokemon_2 = new_pkmn_idx;
 
   save_data();
-  render_encounters();
+  render_encounters({ encounter_idx: enc_idx, slot_num });
   render_teams();
 }
 
@@ -293,20 +387,13 @@ function open_evolution_picker(anchor_btn, evolutions, on_select) {
   setTimeout(() => document.addEventListener("mousedown", close_handler), 0);
 }
 
-
-// Déclenchée par le bouton "New encounter" ou "Edit"
-export function open_encounter_pop_up(idx = -1) {
-  start_inline_edit(idx);
-}
-
 export function start_inline_edit(idx = -1) {
   editing_idx = idx;
-  load_datalist_pokedex(idx); // Refresh DUPE badges right before opening the editor!
 
   if (idx < 0) {
-    state.pop_up_encounter_object = { ...encounter_template, pokemon_1: null, pokemon_2: null };
+    draft_encounter = { ...encounter_template, pokemon_1: null, pokemon_2: null };
   } else {
-    state.pop_up_encounter_object = { ...state.runs[state.current_run_id].encounters[idx] };
+    draft_encounter = { ...state.runs[state.current_run_id].encounters[idx] };
   }
   render_encounters();
 
@@ -318,13 +405,14 @@ export function start_inline_edit(idx = -1) {
 
 export function cancel_inline_edit() {
   editing_idx = null;
-  state.pop_up_encounter_object = null;
+  draft_encounter = null;
   render_encounters();
 }
 
 function save_inline_encounter(p1_name, p2_name) {
-  const obj = state.pop_up_encounter_object;
+  const obj = draft_encounter;
   if (!obj.location.trim()) return alert("Must enter a location name !");
+  if (!is_valid_run_location(obj.location)) return alert("Choose a location from this game's list !");
   if (!check_encounter_location(obj)) return alert("You need to choose a unique location !");
   if (obj.name && !check_encounter_name(obj)) return alert("You need to choose a unique nickname !");
   if (!get_pokemon_data(p1_name)) return alert("Pokemon 1 isn't in the dex !");
@@ -342,11 +430,19 @@ function save_inline_encounter(p1_name, p2_name) {
   }
 
   editing_idx = null;
+  draft_encounter = null;
   update_teams(obj.idx, is_new);
   save_data();
-  load_datalist_pokedex(); // Refresh DUPE badges immediately after saving!
   render_encounters();
 
+}
+
+function is_valid_run_location(location_name) {
+  const run = state.runs[state.current_run_id];
+  if (run.game_key === "free-run") return true;
+  return [run.player_1_version, run.player_2_version].some(version =>
+    state.games[version]?.locations?.some(location => location.name === location_name)
+  );
 }
 
 export function toggle_encounter_state(idx) {
@@ -357,8 +453,4 @@ export function toggle_encounter_state(idx) {
   save_data();
   render_encounters();
   render_teams();
-}
-
-export function init_encounter_listeners() {
-  // Plus besoin d'écouteurs statiques car ils sont attachés dynamiquement lors de l'édition en ligne
 }

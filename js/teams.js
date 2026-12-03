@@ -186,18 +186,21 @@ function generate_legal_teams(current_run) {
     return type_to_bit.get(type);
   };
 
+  const rules = current_run.rules || {};
+  const strict_team_types = rules.type_clause && rules.team_type_clause;
   const alive_pairs = [];
   current_run.encounters.forEach((enc, idx) => {
     if (!enc.alive) return;
     const p1 = state.pokedex[enc.pokemon_1];
     const p2 = state.pokedex[enc.pokemon_2];
-    const bit1 = get_type_bit(p1.type1);
-    const bit2 = get_type_bit(p2.type1);
-    if (bit1 & bit2) return;
+    const p1_type = get_type_bit(p1.type1);
+    const p2_type = get_type_bit(p2.type1);
+    if (rules.type_clause && (p1_type & p2_type)) return;
 
     alive_pairs.push({
       idx,
-      mask: bit1 | bit2,
+      p1_type,
+      p2_type,
       p1_idx: enc.pokemon_1,
       p2_idx: enc.pokemon_2
     });
@@ -213,7 +216,7 @@ function generate_legal_teams(current_run) {
   const results = [];
   const current_team = [];
 
-  function backtrack(start_index, used_mask, matched_required_count) {
+  function backtrack(start_index, p1_used_mask, p2_used_mask, matched_required_count) {
     if (current_team.length >= 2 && matched_required_count === required_encounters.size) {
       results.push([...current_team]);
     }
@@ -221,16 +224,26 @@ function generate_legal_teams(current_run) {
 
     for (let i = start_index; i < alive_pairs.length; i++) {
       const pair = alive_pairs[i];
-      if ((used_mask & pair.mask) !== 0) continue;
+      if ((p1_used_mask & pair.p1_type) !== 0 || (p2_used_mask & pair.p2_type) !== 0) continue;
+      if (strict_team_types) {
+        const combined_used_mask = p1_used_mask | p2_used_mask;
+        if ((combined_used_mask & pair.p1_type) !== 0 || (combined_used_mask & pair.p2_type) !== 0) continue;
+        if ((pair.p1_type & pair.p2_type) !== 0) continue;
+      }
 
       current_team.push(pair.idx);
       const next_matched = matched_required_count + (required_encounters.has(pair.idx) ? 1 : 0);
-      backtrack(i + 1, used_mask | pair.mask, next_matched);
+      backtrack(
+        i + 1,
+        p1_used_mask | pair.p1_type,
+        p2_used_mask | pair.p2_type,
+        next_matched
+      );
       current_team.pop();
     }
   }
 
-  backtrack(0, 0, 0);
+  backtrack(0, 0, 0, 0);
   return results;
 }
 
@@ -384,4 +397,3 @@ function format_unresisted_list(types, def_summary) {
     ? all_tags.join("")
     : `<span class="coverage_complete">All types resisted!</span>`;
 }
-

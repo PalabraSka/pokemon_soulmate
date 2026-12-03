@@ -3,7 +3,8 @@ export function attach_searchable_dropdown(input) {
   const list_id = input.getAttribute("list");
   if (!list_id) return;
 
-  const datalist = document.getElementById(list_id);
+  const datalist = document.getElementById(list_id) ||
+    Array.from(input.parentElement?.querySelectorAll("datalist") || []).find(list => list.id === list_id);
   if (!datalist) return;
 
   input.removeAttribute("list");
@@ -27,7 +28,9 @@ export function attach_searchable_dropdown(input) {
       const options = Array.from(datalist.options).map(opt => ({
         value: opt.value,
         icon: opt.dataset.icon || "",
-        badge: opt.dataset.badge || ""
+        badge: opt.dataset.badge || "",
+        is_dupe: opt.dataset.badge === "DUPE",
+        muted: opt.dataset.muted === "true"
       }));
 
     const filtered = query
@@ -40,9 +43,18 @@ export function attach_searchable_dropdown(input) {
       return;
     }
 
-    filtered.slice(0, 60).forEach(itemData => {
+    const visible = [
+      ...filtered.filter(item => !item.is_dupe && !item.muted),
+      ...filtered.filter(item => !item.is_dupe && item.muted),
+      ...filtered.filter(item => item.is_dupe && !item.muted),
+      ...filtered.filter(item => item.is_dupe && item.muted)
+    ].slice(0, 60);
+
+    visible.forEach(itemData => {
       const item = document.createElement("div");
-      item.className = itemData.badge ? "custom_dropdown_item item_dupe" : "custom_dropdown_item";
+      item.className = "custom_dropdown_item";
+      if (itemData.badge) item.classList.add("item_dupe");
+      if (itemData.muted) item.classList.add("item_muted");
 
       if (itemData.icon) {
         const img = document.createElement("img");

@@ -1,11 +1,12 @@
 import { state } from './js/state.js';
 import { load_runs } from './js/storage.js';
 import {
-  load_datalist_generations,
+  load_run_options,
   load_menu,
   load_run,
   new_run,
   start_new_run,
+  open_runs_pop_up,
   toggle_pop_up,
   close_all_pop_ups,
   open_tab,
@@ -13,10 +14,7 @@ import {
   tab_encounters,
   tab_teams
 } from './js/ui.js';
-import {
-  open_encounter_pop_up,
-  init_encounter_listeners
-} from './js/encounters.js';
+import { start_inline_edit } from './js/encounters.js';
 import { init_all_dropdowns } from './js/dropdown.js';
 import { build_filter_array, init_team_filter_listeners } from './js/teams.js';
 
@@ -27,22 +25,20 @@ Object.assign(window, {
   new_run,
   start_new_run,
   load_run,
-  open_encounter_pop_up,
+  start_inline_edit,
   toggle_pop_up,
   close_all_pop_ups,
   build_filter_array,
   continue_run: () => tab_encounters.click(),
-  open_runs_pop_up: () => {},
-  close_runs_pop_up: () => {}
+  open_runs_pop_up
 });
 
 async function load_page() {
   load_runs();
-  load_datalist_generations();
   close_all_pop_ups();
+  await load_run_options();
   load_menu();
   init_all_dropdowns();
-  init_encounter_listeners();
   init_team_filter_listeners();
 
   if (state.current_run_id === -1) {

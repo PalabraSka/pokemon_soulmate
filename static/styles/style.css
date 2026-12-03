@@ -151,6 +151,20 @@ input:focus {
     border-color: var(--accent-blue);
 }
 
+select {
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.6rem;
+}
+
+select:focus {
+    border-color: var(--accent-blue);
+    outline: none;
+}
+
 /* Floating Back-to-Top Button */
 .btn_scroll_top {
     position: fixed;
@@ -206,8 +220,10 @@ input:focus {
     background-color: var(--bg-card);
     border: 2px solid var(--border-color);
     border-radius: 12px;
-    width: 360px;
+    width: 640px;
     max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
     padding: 24px;
     position: fixed;
     top: 50%;
@@ -216,32 +232,402 @@ input:focus {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 
+.manage_runs_dialog {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 720px;
+    max-width: 94vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 22px;
+    transform: translate(-50%, -50%);
+    background-color: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.manage_runs_header,
+.manage_runs_toolbar,
+.manage_run_item,
+.manage_run_actions {
+    display: flex;
+    align-items: center;
+}
+
+.manage_runs_header {
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.manage_runs_header h2 {
+    font-size: 0.85rem;
+}
+
+.manage_runs_close {
+    padding: 4px 10px;
+    color: var(--text-muted);
+}
+
+.manage_runs_toolbar {
+    justify-content: flex-end;
+    margin-bottom: 14px;
+}
+
+.manage_runs_import {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    background-color: var(--accent-green);
+    border: 1px solid var(--accent-green);
+    border-radius: 6px;
+    color: var(--bg-main);
+    cursor: pointer;
+}
+
+.manage_runs_import input {
+    display: none;
+}
+
+.manage_runs_list {
+    display: grid;
+    gap: 10px;
+}
+
+.manage_runs_empty {
+    padding: 20px;
+    color: var(--text-muted);
+    text-align: center;
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+}
+
+.manage_run_item {
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.manage_run_item.active {
+    border-color: var(--accent-blue);
+}
+
+.manage_run_details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.manage_run_details strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-main);
+}
+
+.manage_run_details span {
+    color: var(--text-muted);
+    line-height: 1.8;
+}
+
+.manage_run_actions {
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.manage_run_load {
+    border-color: var(--accent-blue);
+}
+
+@media (max-width: 560px) {
+    .manage_runs_dialog {
+        padding: 16px;
+    }
+
+    .manage_run_item {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .manage_run_actions {
+        justify-content: flex-end;
+    }
+}
+
 .pop-up_new_run_elements {
     display: block;
     width: 100%;
     margin-bottom: 12px;
 }
 
-button.pop-up_new_run_elements {
-    width: 48%;
-    display: inline-block;
-    margin-top: 8px;
-    margin-bottom: 0;
+#new_run_generation_label,
+#new_run_player_1_version_label,
+#new_run_player_2_version_label {
+    display: none;
+}
+
+.new_run_players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 8px 0 16px;
+}
+
+.new_run_player {
+    min-width: 0;
+    padding: 12px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.new_run_player h3 {
+    margin-bottom: 10px;
+    color: var(--accent-blue);
+    font-size: 0.65rem;
+}
+
+.new_run_player_fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.new_run_player_fields > label {
+    display: block;
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: 0.5rem;
+}
+
+.new_run_player_fields > label:first-child {
+    grid-column: 1 / -1;
+}
+
+.new_run_player_fields.has_versions > label:first-child {
+    grid-column: auto;
+}
+
+.new_run_player_fields input,
+.new_run_player_fields select {
+    width: 100%;
+}
+
+.new_run_player_fields input,
+.new_run_player_fields select {
+    margin-top: 5px;
+}
+
+.new_run_rules {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.new_run_rules label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.new_run_rules input {
+    width: auto;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+#new_run_team_type_clause_label {
+    margin-left: 28px;
+}
+
+#new_run_team_type_clause_label.rule_disabled {
+    color: var(--text-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#new_run_team_type_clause_label input:disabled {
+    cursor: not-allowed;
+}
+
+.rule_tooltip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 0.5rem;
+    line-height: 1;
+    cursor: help;
+}
+
+.new_run_actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.new_run_actions button {
+    min-width: 120px;
+    padding: 10px 16px;
+}
+
+#new_run_button_start {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #101510;
+}
+
+#new_run_button_start:hover {
+    filter: brightness(1.1);
 }
 
 #new_run_button_cancel {
-    margin-right: 4%;
+    background: var(--bg-card-hover);
+    color: var(--text-muted);
+}
+
+@media (max-width: 560px) {
+    .new_run_players {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .new_run_actions button {
+        min-width: 0;
+        flex: 1;
+    }
 }
 
 /* Onglet Menu */
 #tab_menu {
-    max-width: 400px;
-    margin: 2rem auto;
-    padding: 24px;
+    flex: 0 0 auto;
+    max-width: 960px;
+    margin: 2rem auto 1rem;
+    padding: 0 1rem;
+}
+
+.menu_div {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.5fr);
+    min-height: 260px;
     background-color: var(--bg-card);
     border: 2px solid var(--border-color);
     border-radius: 12px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.menu_actions {
+    padding: 24px;
+    border-right: 1px solid var(--border-color);
+}
+
+.menu_run_info {
+    min-width: 0;
+    padding: 24px;
+}
+
+.menu_run_info h2 {
+    margin-bottom: 26px;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.menu_run_info_empty {
+    color: var(--text-muted);
+}
+
+.menu_run_meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-bottom: 14px;
+    color: var(--text-muted);
+    line-height: 1.8;
+}
+
+.menu_run_meta_item {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu_run_meta_item strong {
+    color: var(--text-main);
+}
+
+.menu_run_encounter_count {
+    grid-column: 1 / -1;
+}
+
+.menu_run_players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.menu_run_player {
+    padding: 12px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.menu_run_player strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--accent-blue);
+}
+
+.menu_run_rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.menu_run_rule {
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 0.48rem;
+}
+
+.menu_run_rule.enabled {
+    background-color: rgba(102, 187, 106, 0.15);
+    color: var(--accent-green);
+}
+
+.menu_run_rule.disabled {
+    background-color: rgba(148, 163, 184, 0.1);
+    color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+    .menu_div {
+        grid-template-columns: 1fr;
+    }
+
+    .menu_actions {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .menu_run_players {
+        grid-template-columns: 1fr;
+    }
 }
 
 .bt_menu {
@@ -408,6 +794,29 @@ img.encounter_pokemon_div_img {
     height: 56px;
     object-fit: contain;
     image-rendering: pixelated;
+}
+
+img.encounter_pokemon_div_img.pokemon_evolving {
+    animation: pokemon-evolution 450ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+@keyframes pokemon-evolution {
+    from {
+        opacity: 0;
+        transform: scale(0.65);
+        filter: brightness(1.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    img.encounter_pokemon_div_img.pokemon_evolving {
+        animation: none;
+    }
 }
 
 .encounter_div_types {
@@ -899,6 +1308,14 @@ footer {
     opacity: 1;
     background-color: rgba(239, 83, 80, 0.25);
     border-left-color: var(--accent-red);
+}
+
+.custom_dropdown_item.item_muted {
+    opacity: 0.42;
+}
+
+.custom_dropdown_item.item_muted:hover {
+    opacity: 0.82;
 }
 
 .custom_dropdown_badge {

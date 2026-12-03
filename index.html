@@ -16,46 +16,83 @@
     <!-- Pop up div -->
     <div id="pop-up_main" class="pop-up" role="dialog" aria-modal="true">
         
-        <!-- New encounter pop up / edit -->
-        <div id="pop-up_encounter">
-            <input type="text" id="encounter_location" placeholder="Location name" display="inline" />
-            <input type="text" id="encounter_name" placeholder="Pokemons nickname" display="inline" />
-            <div id="encounter_pokemon_div_1" class="encounter_pokemon">
-                <img id="encounter_pokemon_1_img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/201-question.png" class="encounter_pokemon_img">
-                <img id="encounter_pokemon_1_type_1" src="static/images/types/unknown.png" class="encounter_type_1">
-                <img id="encounter_pokemon_1_type_2" src="static/images/types/unknown.png" class="encounter_type_2">
-                <input type="text-input" id="encounter_pokemon_1" class="encounter_pokemon_input" placeholder="Enter a pokemon" list="datalist_pokedex" display="inline" />
-            </div>
-            <div id="encounter_pokemon_div_2" class="encounter_pokemon">
-                <img id="encounter_pokemon_2_img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/201-question.png" class="encounter_pokemon_img">
-                <img id="encounter_pokemon_2_type_1" src="static/images/types/unknown.png" class="encounter_type_1">
-                <img id="encounter_pokemon_2_type_2" src="static/images/types/unknown.png" class="encounter_type_2">
-                <input type="text" id="encounter_pokemon_2" class="encounter_pokemon_input" placeholder="Enter a pokemon" list="datalist_pokedex" display="inline" />
-            </div>
-            
-            <img id="encounter_state">
-
-            <datalist id="datalist_pokedex"></datalist>
-            
-            <button class="encounter_button" id="encounter_button_cancel" onclick="close_all_pop_ups()">cancel</button>
-            <button class="encounter_button" id="encounter_button_save" onclick="save_encounter()">save</button>
-        </div>
-
         <!-- New run pop up -->
         <div id="pop-up_new_run">
-            <input type="text" class="pop-up_new_run_elements" id="new_run_name" placeholder="New run name" display="inline" />
-            <div id="new_run_generation_div" class="pop-up_new_run_elements">
-                <p>Generation : </p>
-                <input type="text-input" id="new_run_generation_input" class="pop-up_new_run_elements" placeholder="Choose a generation" list="datalist_generations" display="inline" />
+            <label class="pop-up_new_run_elements">Game
+                <select id="new_run_game" class="pop-up_new_run_elements"></select>
+            </label>
+            <label id="new_run_generation_label" class="pop-up_new_run_elements">Generation
+                <select id="new_run_generation" class="pop-up_new_run_elements"></select>
+            </label>
+            <label class="pop-up_new_run_elements">Run name
+                <input type="text" id="new_run_name" class="pop-up_new_run_elements" readonly />
+            </label>
+            <div class="new_run_players">
+                <section class="new_run_player">
+                    <h3>Player 1</h3>
+                    <div class="new_run_player_fields">
+                        <label>Name
+                            <input type="text" id="new_run_player_1" placeholder="Player 1" aria-label="Player 1 name" />
+                        </label>
+                        <label id="new_run_player_1_version_label">Version
+                            <select id="new_run_player_1_version" aria-label="Player 1 version"></select>
+                        </label>
+                    </div>
+                </section>
+                <section class="new_run_player">
+                    <h3>Player 2</h3>
+                    <div class="new_run_player_fields">
+                        <label>Name
+                            <input type="text" id="new_run_player_2" placeholder="Player 2" aria-label="Player 2 name" />
+                        </label>
+                        <label id="new_run_player_2_version_label">Version
+                            <select id="new_run_player_2_version" aria-label="Player 2 version"></select>
+                        </label>
+                    </div>
+                </section>
             </div>
-            
-            <input type="text" id="new_run_player_1" class="pop-up_new_run_elements" placeholder="Player 1" display="inline" />
-            <input type="text" id="new_run_player_2" class="pop-up_new_run_elements" placeholder="Player 2" display="inline" />
 
-            <datalist id="datalist_generations"></datalist>
-            
-            <button class="pop-up_new_run_elements" id="new_run_button_cancel" onclick="close_all_pop_ups()">cancel</button>
-            <button class="pop-up_new_run_elements" id="new_run_button_start" onclick="start_new_run()">start</button>
+            <fieldset class="new_run_rules">
+                <legend>Rules</legend>
+                <label>
+                    <input type="checkbox" id="new_run_type_clause" checked />
+                    <span>Type Clause</span>
+                    <span class="rule_tooltip" tabindex="0" role="img" aria-label="Prevents the linked Pokemon in one encounter from sharing a primary type." title="Prevents the linked Pokemon in one encounter from sharing a primary type.">?</span>
+                </label>
+                <label id="new_run_team_type_clause_label">
+                    <input type="checkbox" id="new_run_team_type_clause" checked />
+                    <span>Teams cannot share primary types</span>
+                    <span class="rule_tooltip" tabindex="0" role="img" aria-label="No primary type can repeat across either player's team." title="No primary type can repeat across either player's team.">?</span>
+                </label>
+                <label>
+                    <input type="checkbox" id="new_run_species_clause" checked />
+                    <span>Species Clause</span>
+                    <span class="rule_tooltip" tabindex="0" role="img" aria-label="Each player cannot repeat a species; when enabled, duplicates across players are also prevented." title="Each player cannot repeat a species; when enabled, duplicates across players are also prevented.">?</span>
+                </label>
+                <label>
+                    <input type="checkbox" id="new_run_random_encounters" />
+                    <span>Random encounters</span>
+                    <span class="rule_tooltip" tabindex="0" role="img" aria-label="Does not prioritize Pokemon found at the selected location." title="Does not prioritize Pokemon found at the selected location.">?</span>
+                </label>
+            </fieldset>
+            <div class="new_run_actions">
+                <button id="new_run_button_start" onclick="start_new_run()">Start</button>
+                <button id="new_run_button_cancel" onclick="close_all_pop_ups()">Cancel</button>
+            </div>
+        </div>
+
+        <div id="pop-up_manage_runs" class="manage_runs_dialog" role="dialog" aria-modal="true" aria-labelledby="manage_runs_title">
+            <header class="manage_runs_header">
+                <h2 id="manage_runs_title">Manage runs</h2>
+                <button type="button" class="manage_runs_close" onclick="close_all_pop_ups()" aria-label="Close">×</button>
+            </header>
+            <div class="manage_runs_toolbar">
+                <label class="manage_runs_import">
+                    Import run
+                    <input type="file" id="import_run_file" accept=".json,application/json" />
+                </label>
+            </div>
+            <div id="manage_runs_list" class="manage_runs_list"></div>
         </div>
         
     </div>
@@ -73,9 +110,12 @@
     <!-- Menu tab -->
     <div class="tab" id="tab_menu">
         <div class="menu_div">
-            <button class="bt_menu" id="bt_menu_continue" onclick="continue_run()">continue</button>
-            <button class="bt_menu" id="bt_menu_new_run" onclick="new_run()">new run</button>
-            <button class="bt_menu" id="bt_menu_load_run" onclick="open_runs_pop_up()">load run</button>
+            <div class="menu_actions">
+                <button class="bt_menu" id="bt_menu_continue" onclick="continue_run()">continue</button>
+                <button class="bt_menu" id="bt_menu_new_run" onclick="new_run()">new run</button>
+                <button class="bt_menu" id="bt_menu_load_run" onclick="open_runs_pop_up()">manage runs</button>
+            </div>
+            <section id="menu_run_info" class="menu_run_info" aria-live="polite"></section>
         </div>
     </div>
     
@@ -83,7 +123,7 @@
     <div class="tab" id="tab_encounters">
         <div id="encounters_div">
         </div>
-        <button onclick="open_encounter_pop_up()" id="new_encounter_button">New encounter</button>
+        <button onclick="start_inline_edit()" id="new_encounter_button">New encounter</button>
     </div>
     
     <!-- Teams tab -->

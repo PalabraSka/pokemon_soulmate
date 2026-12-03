@@ -7,11 +7,23 @@ export function load_runs() {
   state.runs = JSON.parse(local_data);
 
   for (const idx in state.runs) {
-    state.runs[idx].idx = Number(idx);
-    if (state.runs[idx].is_active && state.current_run_id === -1) {
+    const run = state.runs[idx];
+    run.idx = Number(idx);
+    if (!run.game_key) run.game_key = "free-run";
+    if (!run.player_1_version) run.player_1_version = "";
+    if (!run.player_2_version) run.player_2_version = "";
+    if (!run.rules) {
+      run.rules = {
+        type_clause: true,
+        team_type_clause: true,
+        species_clause: true,
+        random_encounters: false
+      };
+    }
+    if (run.is_active && state.current_run_id === -1) {
       state.current_run_id = Number(idx);
     } else {
-      state.runs[idx].is_active = false;
+      run.is_active = false;
     }
   }
 }
@@ -25,4 +37,13 @@ export async function fetch_pokedex(pokedex_key) {
   const data = await response.json();
   state.pokedex = data;
   return data;
+}
+
+export async function fetch_games() {
+  const response = await fetch("./static/data/games.json");
+  if (!response.ok) {
+    throw new Error(`Failed to load games data (${response.status})`);
+  }
+  state.games = await response.json();
+  return state.games;
 }

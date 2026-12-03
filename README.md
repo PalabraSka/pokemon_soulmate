@@ -1,3 +1,14 @@
-Building a small tool to help during soul-link nuzzlocke pokemon run.
+# Pokemon Soulmate
 
-Firstly implemented "by hand" to have a go at js, html and css after a long time. Then used IA to round it up and push more funcitonnalities.
+A browser-based tracker for two-player Pokemon Soul-Link Nuzlocke runs.
+
+Create a run from a known game in `static/data/games.json` or start a Free run
+with a manually selected generation. Known games provide version choices and
+location-specific Pokemon suggestions. Run rules control duplicate species,
+type restrictions, and random encounter suggestions.
+
+Runs are saved in the browser's local storage. Use Manage Runs to switch between
+saves, export a run as JSON, or import a previously exported run. Open the
+project through a local web server (for example, VS Code Live Server); browser
+modules and local JSON data cannot be loaded by opening `index.html` directly
+with `file://`.
