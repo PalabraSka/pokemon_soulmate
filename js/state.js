@@ -16,6 +16,8 @@ export const run_template = {
   game_key: "free-run",
   player_1_version: "",
   player_2_version: "",
+  last_played_at: null,
+  status: "in_progress",
   generation_index: "",
   pokedex_key: "",
   rules: {

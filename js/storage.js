@@ -12,6 +12,10 @@ export function load_runs() {
     if (!run.game_key) run.game_key = "free-run";
     if (!run.player_1_version) run.player_1_version = "";
     if (!run.player_2_version) run.player_2_version = "";
+    if (typeof run.last_played_at !== "string" || Number.isNaN(Date.parse(run.last_played_at))) {
+      run.last_played_at = null;
+    }
+    if (!["in_progress", "lost", "won"].includes(run.status)) run.status = "in_progress";
     if (!run.rules) {
       run.rules = {
         type_clause: true,
@@ -29,6 +33,10 @@ export function load_runs() {
 }
 
 export function save_data() {
+  const active_run = state.runs[state.current_run_id];
+  if (active_run) {
+    active_run.last_played_at = new Date().toISOString();
+  }
   localStorage.setItem(KEY_RUNS, JSON.stringify(state.runs));
 }
 

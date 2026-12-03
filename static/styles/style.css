@@ -329,6 +329,38 @@ select:focus {
     color: var(--text-main);
 }
 
+.manage_run_status,
+.manage_run_last_played {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.5rem;
+}
+
+.manage_run_status {
+    width: fit-content;
+    padding: 3px 7px;
+    border-radius: 4px;
+}
+
+.manage_run_status.in_progress {
+    background-color: rgba(66, 165, 245, 0.14);
+    color: var(--accent-blue);
+}
+
+.manage_run_status.lost {
+    background-color: rgba(239, 83, 80, 0.14);
+    color: var(--accent-red);
+}
+
+.manage_run_status.won {
+    background-color: rgba(102, 187, 106, 0.14);
+    color: var(--accent-green);
+}
+
+.manage_run_last_played {
+    color: var(--text-muted);
+}
+
 .manage_run_details span {
     color: var(--text-muted);
     line-height: 1.8;
@@ -341,6 +373,16 @@ select:focus {
 
 .manage_run_load {
     border-color: var(--accent-blue);
+}
+
+.manage_run_delete {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+.manage_run_delete:hover {
+    background-color: var(--accent-red);
+    color: var(--bg-main);
 }
 
 @media (max-width: 560px) {

@@ -195,7 +195,15 @@ function render_manage_runs() {
     return;
   }
 
-  state.runs.forEach((run, idx) => {
+  const sorted_runs = state.runs
+    .map((run, idx) => ({ run, idx }))
+    .sort((a, b) => {
+      const a_time = Date.parse(a.run.last_played_at || "") || 0;
+      const b_time = Date.parse(b.run.last_played_at || "") || 0;
+      return b_time - a_time || b.idx - a.idx;
+    });
+
+  sorted_runs.forEach(({ run, idx }) => {
     const item = document.createElement("article");
     item.className = run.is_active ? "manage_run_item active" : "manage_run_item";
 
@@ -203,6 +211,15 @@ function render_manage_runs() {
     details.className = "manage_run_details";
     const title = document.createElement("strong");
     title.textContent = `${run.name || `Run ${idx + 1}`}${run.is_active ? " (Active)" : ""}`;
+    const status = document.createElement("span");
+    const status_value = ["in_progress", "lost", "won"].includes(run.status) ? run.status : "in_progress";
+    status.className = `manage_run_status ${status_value}`;
+    status.textContent = status_value === "in_progress" ? "In progress" : status_value === "lost" ? "Lost" : "Won";
+    const last_played = document.createElement("span");
+    last_played.className = "manage_run_last_played";
+    last_played.textContent = run.last_played_at
+      ? `Last played: ${new Date(run.last_played_at).toLocaleString()}`
+      : "Last played: Never";
     const summary = document.createElement("span");
     const game_name = run.game_key && run.game_key !== "free-run"
       ? format_game_name(run.game_key)
@@ -215,7 +232,7 @@ function render_manage_runs() {
       .map(([rule]) => format_game_name(rule.replace(/_/g, "-")));
     const rules_summary = enabled_rules.length ? enabled_rules.join(", ") : "No optional rules";
     summary.textContent = `${game_name} · ${format_game_name(run.pokedex_key)} · ${run.player_1}${player_1_version} / ${run.player_2}${player_2_version} · ${alive_count}/${run.encounters.length} encounters alive · Rules: ${rules_summary}`;
-    details.append(title, summary);
+    details.append(title, status, last_played, summary);
 
     const actions = document.createElement("div");
     actions.className = "manage_run_actions";
@@ -235,10 +252,66 @@ function render_manage_runs() {
     export_button.textContent = "Export";
     export_button.addEventListener("click", () => export_run(idx));
 
-    actions.append(load_button, export_button);
+    const delete_button = document.createElement("button");
+    delete_button.type = "button";
+    delete_button.className = "manage_run_delete";
+    delete_button.textContent = "Delete";
+    delete_button.addEventListener("click", () => delete_run(idx));
+
+    actions.append(load_button, export_button, delete_button);
     item.append(details, actions);
     manage_runs_list.appendChild(item);
   });
+}
+
+function delete_run(idx) {
+  const run = state.runs[idx];
+  if (!run) return;
+
+  const run_name = run.name || `Run ${idx + 1}`;
+  if (!confirm(`Delete "${run_name}" permanently? This cannot be undone.`)) return;
+
+  const previous_runs = [...state.runs];
+  const previous_current_run_id = state.current_run_id;
+  const deleted_active_run = idx === state.current_run_id;
+
+  state.runs.splice(idx, 1);
+  state.runs.forEach((saved_run, run_idx) => {
+    saved_run.idx = run_idx;
+    if (deleted_active_run) saved_run.is_active = false;
+  });
+
+  if (deleted_active_run) {
+    state.current_run_id = -1;
+    tab_encounters.disabled = true;
+    tab_teams.disabled = true;
+    render_encounters();
+    render_teams();
+  } else if (idx < state.current_run_id) {
+    state.current_run_id -= 1;
+  }
+
+  try {
+    save_data();
+  } catch (error) {
+    state.runs = previous_runs;
+    state.current_run_id = previous_current_run_id;
+    state.runs.forEach((saved_run, run_idx) => {
+      saved_run.idx = run_idx;
+      saved_run.is_active = run_idx === previous_current_run_id;
+    });
+    if (deleted_active_run) {
+      tab_encounters.disabled = false;
+      tab_teams.disabled = false;
+    }
+    console.error("Failed to delete run:", error);
+    alert("Could not delete the run because browser storage could not be updated.");
+    render_manage_runs();
+    return;
+  }
+
+  load_menu();
+  render_manage_runs();
 }
 
 function export_run(idx) {
@@ -276,6 +349,10 @@ async function import_run_from_file(event) {
     run.idx = state.runs.length;
     run.is_active = false;
     run.generation_index = get_generation_index(run.pokedex_key);
+    run.last_played_at = typeof run.last_played_at === "string" && !Number.isNaN(Date.parse(run.last_played_at))
+      ? run.last_played_at
+      : null;
+    if (!["in_progress", "lost", "won"].includes(run.status)) run.status = "in_progress";
     if (!run.game_key) run.game_key = "free-run";
     if (!run.player_1) run.player_1 = "Player 1";
     if (!run.player_2) run.player_2 = "Player 2";
