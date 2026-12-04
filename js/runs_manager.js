@@ -37,6 +37,21 @@ export function open_runs_pop_up() {
   ui_callbacks.toggle_pop_up(pop_up_manage_runs);
 }
 
+const STATUS_ICONS = {
+  // 9x9 Pixel-Art Crown (Won)
+  won: `<svg width="16" height="16" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M1 2h1v1h1v1h1V2h1v2h1V3h1V2h1v5H1V2zm0 6h7v1H1V8z" fill="currentColor"/>
+        </svg>`,
+  // 9x9 Pixel-Art Skull (KO / Lost)
+  lost: `<svg width="16" height="16" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+           <path d="M2 0h5v1h1v4H7v1H6v2H5V7H4v1H3V6H2V5H1V1h1V0zm1 2v2h1V2H3zm2 0v2h1V2H5z" fill="currentColor"/>
+         </svg>`,
+  // 9x9 Pixel-Art Undo / Curved Back Arrow (Resume)
+  resume: `<svg width="16" height="16" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+             <path d="M3 1h1v1h3v1h1v3H7v1H4V6h3V3H4v1H3V3H2V2h1V1z" fill="currentColor"/>
+           </svg>`
+};
+
 export function render_manage_runs() {
   manage_runs_list.replaceChildren();
 
@@ -72,7 +87,11 @@ export function render_manage_runs() {
 
   let past_runs_separator_added = false;
   sorted_runs.forEach(({ run, idx }) => {
-    const is_past_run = run.status === "lost" || run.status === "won";
+    const status_value = ["in_progress", "lost", "won"].includes(run.status)
+      ? run.status
+      : "in_progress";
+
+    const is_past_run = status_value === "lost" || status_value === "won";
     if (is_past_run && !past_runs_separator_added) {
       const separator = document.createElement("h3");
       separator.className = "manage_runs_separator";
@@ -83,9 +102,12 @@ export function render_manage_runs() {
 
     const is_current = idx === state.current_run_id;
     const item = document.createElement("article");
-    item.className = is_current ? "manage_run_item active" : "manage_run_item";
+    item.className = `manage_run_item status_${status_value}${is_current ? " active" : ""}`;
+    if (is_past_run) {
+      item.dataset.stamp = status_value === "won" ? "WON" : "LOST";
+    }
 
-    // --- Row 1: Title, Active Pill & Status Dropdown ---
+    // --- Row 1: Title, Active Pill & Status Actions ---
     const top_row = document.createElement("div");
     top_row.className = "manage_run_top";
 
@@ -104,29 +126,28 @@ export function render_manage_runs() {
       title_group.appendChild(active_badge);
     }
 
-    const status_value = ["in_progress", "lost", "won"].includes(run.status)
-      ? run.status
-      : "in_progress";
+    const status_controls = document.createElement("div");
+    status_controls.className = "manage_run_status_controls";
 
-    const status_select = document.createElement("select");
-    status_select.className = `manage_run_status_select ${status_value}`;
-    status_select.setAttribute("aria-label", "Run status");
-    [
-      ["in_progress", "In progress"],
-      ["won", "Won"],
-      ["lost", "Lost"]
-    ].forEach(([val, label]) => {
-      const opt = document.createElement("option");
-      opt.value = val;
-      opt.textContent = label;
-      opt.selected = val === status_value;
-      status_select.appendChild(opt);
-    });
-    status_select.addEventListener("change", (e) => {
-      update_run_status(idx, e.target.value);
-    });
+    const add_status_button = (new_status, icon_key, title_text, aria_label) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `manage_run_icon_btn manage_run_status_btn ${icon_key}`;
+      button.title = title_text;
+      button.setAttribute("aria-label", aria_label);
+      button.innerHTML = STATUS_ICONS[icon_key];
+      button.addEventListener("click", () => update_run_status(idx, new_status));
+      status_controls.appendChild(button);
+    };
 
-    top_row.append(title_group, status_select);
+    if (status_value === "in_progress") {
+      add_status_button("won", "won", "Mark as Won", `Mark ${title.textContent} as won`);
+      add_status_button("lost", "lost", "Mark as KO / Lost", `Mark ${title.textContent} as lost`);
+    } else {
+      add_status_button("in_progress", "resume", "Resume run", `Resume ${title.textContent}`);
+    }
+
+    top_row.append(title_group, status_controls);
 
     // --- Row 2: Game/Gen, Players & Date ---
     const middle_row = document.createElement("div");
@@ -143,12 +164,22 @@ export function render_manage_runs() {
     info_line.textContent = `${game_name} · ${format_label(run.pokedex_key)} · ${p1_str} & ${p2_str}`;
     middle_row.appendChild(info_line);
 
+    const details_row = document.createElement("div");
+    details_row.className = "manage_run_details";
+
     if (run.last_played_at) {
       const date_span = document.createElement("span");
       date_span.className = "manage_run_last_played";
       date_span.textContent = `Played ${new Date(run.last_played_at).toLocaleDateString()}`;
-      middle_row.appendChild(date_span);
+      details_row.appendChild(date_span);
     }
+
+    const alive_count = run.encounters.filter(enc => enc.alive).length;
+    const encounter_count = document.createElement("span");
+    encounter_count.className = "manage_run_encounter_count";
+    encounter_count.textContent = `${alive_count}/${run.encounters.length} Alive`;
+    details_row.appendChild(encounter_count);
+    middle_row.appendChild(details_row);
 
     // --- Row 3: Tags (Left) & Actions (Right) ---
     const bottom_row = document.createElement("div");
@@ -156,12 +187,6 @@ export function render_manage_runs() {
 
     const tags_group = document.createElement("div");
     tags_group.className = "manage_run_tags";
-
-    const alive_count = run.encounters.filter(enc => enc.alive).length;
-    const alive_badge = document.createElement("span");
-    alive_badge.className = "manage_run_tag alive";
-    alive_badge.textContent = `${alive_count}/${run.encounters.length} Alive`;
-    tags_group.appendChild(alive_badge);
 
     Object.entries(run.rules || {}).forEach(([rule_key, enabled]) => {
       if (!enabled) return;
@@ -175,7 +200,6 @@ export function render_manage_runs() {
     const actions = document.createElement("div");
     actions.className = "manage_run_actions";
 
-    // 9x9 True Pixel-Art Pokéball / Load Icon (18x18px = 2x crisp pixel scale)
     const load_button = document.createElement("button");
     load_button.type = "button";
     load_button.className = "manage_run_icon_btn manage_run_load";
@@ -193,8 +217,6 @@ export function render_manage_runs() {
       tab_encounters.click();
     });
 
-
-    // 9x9 True Pixel-Art Download Icon (18x18px = 2x crisp pixel scale)
     const export_button = document.createElement("button");
     export_button.type = "button";
     export_button.className = "manage_run_icon_btn manage_run_export";
@@ -207,7 +229,6 @@ export function render_manage_runs() {
     `;
     export_button.addEventListener("click", () => export_run(idx));
 
-    // 9x9 True Pixel-Art Dustbin Icon (18x18px = 2x crisp pixel scale)
     const delete_button = document.createElement("button");
     delete_button.type = "button";
     delete_button.className = "manage_run_icon_btn manage_run_delete";
@@ -221,14 +242,13 @@ export function render_manage_runs() {
     delete_button.addEventListener("click", () => confirm_delete_run(idx));
 
     actions.append(load_button, export_button, delete_button);
-
-
     bottom_row.append(tags_group, actions);
 
     item.append(top_row, middle_row, bottom_row);
     manage_runs_list.appendChild(item);
   });
 }
+
 
 
 function update_run_status(idx, new_status) {

@@ -339,9 +339,18 @@ select:focus {
     line-height: 1.5;
 }
 
-.manage_run_last_played {
+.manage_run_details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.manage_run_last_played,
+.manage_run_encounter_count {
     color: var(--text-muted);
     font-size: 0.48rem;
+    font-weight: normal;
 }
 
 .manage_run_active_badge,
@@ -356,37 +365,132 @@ select:focus {
     color: var(--accent-blue);
 }
 
-.manage_run_tag.alive {
-    background-color: rgba(102, 187, 106, 0.15);
-    color: var(--accent-green);
-}
-
 .manage_run_tag.rule {
     background-color: var(--bg-card);
     color: var(--text-muted);
 }
 
-.manage_run_status_select {
-    padding: 4px 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-    font-size: 0.48rem;
+.manage_run_status_controls {
+    display: flex;
+    align-items: center;
     flex-shrink: 0;
+    gap: 5px;
 }
 
-.manage_run_status_select.in_progress {
-    background-color: rgba(66, 165, 245, 0.14);
-    color: var(--accent-blue);
+.manage_run_item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 14px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
 }
 
-.manage_run_status_select.lost {
-    background-color: rgba(239, 83, 80, 0.14);
+.manage_run_item.active {
+    border-color: var(--accent-blue);
+}
+
+/* Won & Lost Tinted Layers */
+.manage_run_item.status_won {
+    background: linear-gradient(135deg, rgba(102, 187, 106, 0.14) 0%, var(--bg-main) 75%);
+    border-color: rgba(102, 187, 106, 0.45);
+}
+
+.manage_run_item.status_lost {
+    background: linear-gradient(135deg, rgba(239, 83, 80, 0.14) 0%, var(--bg-main) 75%);
+    border-color: rgba(239, 83, 80, 0.45);
+}
+
+/* Diagonal Rubber-Stamp Watermark */
+.manage_run_item[data-stamp]::before {
+    content: attr(data-stamp);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    padding: 4px 12px;
+    border: 3px solid currentColor;
+    border-radius: 6px;
+    font-size: 1.35rem;
+    letter-spacing: 3px;
+    opacity: 0.14;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.manage_run_item.status_won::before {
+    color: var(--accent-green);
+}
+
+.manage_run_item.status_lost::before {
     color: var(--accent-red);
 }
 
-.manage_run_status_select.won {
+/* Keep card content and buttons crisp above the watermark */
+.manage_run_top,
+.manage_run_middle,
+.manage_run_bottom {
+    position: relative;
+    z-index: 1;
+}
+
+/* Square Pixel-Art Status Buttons (Won, Lost, Resume) */
+.manage_run_status_controls {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.manage_run_status_btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+}
+
+.manage_run_status_btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.manage_run_status_btn.won {
     background-color: rgba(102, 187, 106, 0.14);
+    border-color: rgba(102, 187, 106, 0.45);
     color: var(--accent-green);
+}
+
+.manage_run_status_btn.won:hover {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
+    color: var(--bg-main);
+}
+
+.manage_run_status_btn.lost {
+    background-color: rgba(239, 83, 80, 0.14);
+    border-color: rgba(239, 83, 80, 0.45);
+    color: var(--accent-red);
+}
+
+.manage_run_status_btn.lost:hover {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: var(--bg-main);
+}
+
+.manage_run_status_btn.resume {
+    background-color: rgba(66, 165, 245, 0.14);
+    border-color: rgba(66, 165, 245, 0.45);
+    color: var(--accent-blue);
+}
+
+.manage_run_status_btn.resume:hover {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: var(--bg-main);
 }
 
 .manage_run_bottom {
