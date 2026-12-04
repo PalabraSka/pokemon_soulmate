@@ -249,14 +249,20 @@ function fill_location_datalist(datalist, exclude_encounter_idx) {
   });
 
   datalist.replaceChildren();
-  [...locations_by_name.keys()].sort().forEach(location_name => {
-    const option = document.createElement("option");
-    option.value = location_name;
-    if (run.encounters.some((enc, idx) => idx !== exclude_encounter_idx && enc.location === location_name)) {
-      option.dataset.badge = "DONE";
-    }
-    datalist.appendChild(option);
-  });
+  const used_locations = new Set(run.encounters
+    .filter((enc, idx) => idx !== exclude_encounter_idx)
+    .map(enc => enc.location));
+  [...locations_by_name.keys()]
+    .sort((a, b) =>
+      Number(used_locations.has(a)) - Number(used_locations.has(b)) ||
+      a.localeCompare(b)
+    )
+    .forEach(location_name => {
+      const option = document.createElement("option");
+      option.value = location_name;
+      if (used_locations.has(location_name)) option.dataset.badge = "DONE";
+      datalist.appendChild(option);
+    });
 }
 
 function fill_pokemon_datalist(datalist, slot_num, draft_enc) {
