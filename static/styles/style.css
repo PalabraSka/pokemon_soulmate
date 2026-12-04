@@ -1309,6 +1309,29 @@ img.encounter_pokemon_div_type {
     font-size: 0.55rem;
 }
 
+.inline_input.unlisted_location {
+    border-color: #facc15;
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35);
+}
+
+.location_warning {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #facc15;
+    font-size: 0.5rem;
+}
+
+.location_warning[hidden] {
+    display: none;
+}
+
+.location_warning svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+}
+
 /* Boutons d'action de la carte */
 .encounter_div_buttons {
     display: flex;

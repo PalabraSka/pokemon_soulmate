@@ -111,6 +111,19 @@ function build_inline_editor(draft_enc) {
   input_loc.value = draft_enc.location;
   input_loc.className = "inline_input";
 
+  const location_warning = document.createElement("span");
+  location_warning.className = "location_warning";
+  location_warning.setAttribute("role", "status");
+  location_warning.setAttribute("aria-live", "polite");
+  location_warning.innerHTML = `
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 1.5 15 14H1L8 1.5Z" fill="currentColor"/>
+      <path d="M7.25 5h1.5v4h-1.5zm0 5h1.5v1.5h-1.5z" fill="#131620"/>
+    </svg>
+    <span>Not in game data</span>
+  `;
+  location_warning.hidden = true;
+
   const input_name = document.createElement("input");
   input_name.type = "text";
   input_name.placeholder = "Nickname";
@@ -123,7 +136,7 @@ function build_inline_editor(draft_enc) {
     location_list.id = "encounter_locations_datalist";
     input_loc.setAttribute("list", location_list.id);
     fill_location_datalist(location_list, draft_enc.idx);
-    infos.append(input_loc, location_list, input_name);
+    infos.append(input_loc, location_list, location_warning, input_name);
   } else {
     infos.append(input_loc, input_name);
   }
@@ -136,10 +149,17 @@ function build_inline_editor(draft_enc) {
     slot1.refresh_options();
     slot2.refresh_options();
   };
+  const update_location_warning = () => {
+    const is_unlisted = Boolean(input_loc.value) && !is_valid_run_location(input_loc.value);
+    input_loc.classList.toggle("unlisted_location", is_unlisted);
+    location_warning.hidden = !is_unlisted;
+  };
   input_loc.addEventListener("input", () => {
     draft_enc.location = input_loc.value;
+    update_location_warning();
     refresh_pokemon_options();
   });
+  update_location_warning();
 
   // Boutons Save / Cancel
   const div_buttons = document.createElement("div");
@@ -244,7 +264,7 @@ function fill_pokemon_datalist(datalist, slot_num, draft_enc) {
   const version = slot_num === 1 ? run.player_1_version : run.player_2_version;
   const is_game_run = run.game_key !== "free-run";
   const location = state.games[version]?.locations?.find(item => item.name === draft_enc.location);
-  const available_names = !is_game_run || run.rules?.random_encounters || !draft_enc.location
+  const available_names = !is_game_run || run.rules?.random_encounters || !draft_enc.location || !location
     ? null
     : new Set(location?.encounters || []);
 
@@ -415,7 +435,6 @@ export function cancel_inline_edit(render = true) {
 function save_inline_encounter(p1_name, p2_name) {
   const obj = draft_encounter;
   if (!obj.location.trim()) return alert("Must enter a location name !");
-  if (!is_valid_run_location(obj.location)) return alert("Choose a location from this game's list !");
   if (!check_encounter_location(obj)) return alert("You need to choose a unique location !");
   if (obj.name && !check_encounter_name(obj)) return alert("You need to choose a unique nickname !");
   if (!get_pokemon_data(p1_name)) return alert("Pokemon 1 isn't in the dex !");
