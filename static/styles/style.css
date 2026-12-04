@@ -894,6 +894,107 @@ select:focus {
     border-right: 1px solid var(--border-color);
 }
 
+.live_collaboration {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.live_collaboration h2 {
+    margin-bottom: 8px;
+    font-size: 0.65rem;
+}
+
+#collaboration_status,
+.collaboration_note {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+#collaboration_status {
+    min-height: 2.5em;
+    margin-bottom: 10px;
+}
+
+#collaboration_controls {
+    display: grid;
+    gap: 8px;
+}
+
+#collaboration_controls label {
+    color: var(--text-muted);
+}
+
+#collaboration_host,
+#collaboration_join,
+#collaboration_copy,
+#collaboration_disconnect {
+    font-size: 0.5rem;
+}
+
+#collaboration_host,
+#collaboration_disconnect {
+    width: 100%;
+}
+
+.collaboration_join_row {
+    display: flex;
+    gap: 6px;
+}
+
+.collaboration_join_row input {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.48rem;
+}
+
+.collaboration_join_row button {
+    flex-shrink: 0;
+}
+
+.collaboration_share {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--text-muted);
+}
+
+#collaboration_local_peer_id {
+    max-width: 100%;
+    color: var(--accent-blue);
+    overflow-wrap: anywhere;
+}
+
+#collaboration_controls[hidden],
+.collaboration_share[hidden],
+#collaboration_disconnect[hidden] {
+    display: none;
+}
+
+#collaboration_disconnect {
+    margin-top: 10px;
+}
+
+.collaboration_note {
+    margin-top: 10px;
+    font-size: 0.42rem;
+    line-height: 1.6;
+}
+
+.collaboration-active #bt_menu_new_run {
+    display: none;
+}
+
+.collaboration-active .manage_run_load,
+.collaboration-active .manage_run_delete,
+.collaboration-active .manage_runs_import,
+.collaboration-active .manage_run_item:not(.active) .manage_run_status_controls,
+.collaboration-guest .manage_run_export {
+    display: none !important;
+}
+
 .menu_run_info {
     min-width: 0;
     padding: 24px;

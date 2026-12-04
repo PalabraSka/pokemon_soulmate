@@ -1,5 +1,7 @@
 import { state, KEY_RUNS, GENERATION_DATA_URL } from './state.js';
 
+export const RUN_CHANGED_EVENT = "pokemon-soulmate:run-changed";
+
 export function load_runs() {
   const local_data = localStorage.getItem(KEY_RUNS);
   if (!local_data) return;
@@ -37,13 +39,27 @@ export function save_data() {
   if (active_run) {
     active_run.last_played_at = new Date().toISOString();
   }
+
+  if (state.collaboration_role === "guest") {
+    if (active_run) announce_run_change(active_run);
+    return;
+  }
+
   localStorage.setItem(KEY_RUNS, JSON.stringify(state.runs));
+  if (active_run) announce_run_change(active_run);
+}
+
+function announce_run_change(run) {
+  window.dispatchEvent(new CustomEvent(RUN_CHANGED_EVENT, {
+    detail: JSON.parse(JSON.stringify(run))
+  }));
 }
 
 export async function fetch_pokedex(pokedex_key) {
   const response = await fetch(`${GENERATION_DATA_URL}${pokedex_key}.json`);
   const data = await response.json();
   state.pokedex = data;
+  state.pokedex_key = pokedex_key;
   return data;
 }
 

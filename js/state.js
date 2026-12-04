@@ -4,7 +4,9 @@ export const state = {
   games: {},
   pokemon_pool: [],
   current_run_id: -1,
-  filters_array: []
+  filters_array: [],
+  collaboration_role: "idle",
+  pokedex_key: null
 };
 
 export const run_template = {

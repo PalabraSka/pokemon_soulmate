@@ -115,6 +115,25 @@
                 <button class="bt_menu" id="bt_menu_continue" onclick="continue_run()">continue</button>
                 <button class="bt_menu" id="bt_menu_new_run" onclick="new_run()">new run</button>
                 <button class="bt_menu" id="bt_menu_load_run" onclick="open_runs_pop_up()">manage runs</button>
+                <section id="live_collaboration" class="live_collaboration" aria-labelledby="live_collaboration_title">
+                    <h2 id="live_collaboration_title">Live editing</h2>
+                    <p id="collaboration_status" role="status" aria-live="polite">Host a run or join another player's Peer ID.</p>
+                    <div id="collaboration_controls">
+                        <button type="button" id="collaboration_host">Host current run</button>
+                        <label for="collaboration_peer_id">Peer ID</label>
+                        <div class="collaboration_join_row">
+                            <input type="text" id="collaboration_peer_id" autocomplete="off" spellcheck="false" aria-label="Host Peer ID" />
+                            <button type="button" id="collaboration_join">Join</button>
+                        </div>
+                    </div>
+                    <div id="collaboration_share" class="collaboration_share" hidden>
+                        <span>Share this Peer ID with one player:</span>
+                        <code id="collaboration_local_peer_id"></code>
+                        <button type="button" id="collaboration_copy">Copy ID</button>
+                    </div>
+                    <button type="button" id="collaboration_disconnect" hidden>Disconnect</button>
+                    <p class="collaboration_note">The host saves the run. The other player’s changes sync live but are not saved on their device.</p>
+                </section>
             </div>
             <section id="menu_run_info" class="menu_run_info" aria-live="polite"></section>
         </div>

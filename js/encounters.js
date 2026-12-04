@@ -60,10 +60,13 @@ function build_encounter_card(enc, idx, animation_target) {
 
   const infos = document.createElement("div");
   infos.className = "encounter_infos";
-  infos.innerHTML = `
-    <p class="encounter_location">${enc.location}</p>
-    <p class="encounter_name">${enc.name || "—"}</p>
-  `;
+  const location = document.createElement("p");
+  location.className = "encounter_location";
+  location.textContent = enc.location;
+  const name = document.createElement("p");
+  name.className = "encounter_name";
+  name.textContent = enc.name || "—";
+  infos.append(location, name);
 
   const p1 = state.pokedex[enc.pokemon_1];
   const p2 = state.pokedex[enc.pokemon_2];
@@ -403,10 +406,10 @@ export function start_inline_edit(idx = -1) {
 }
 
 
-export function cancel_inline_edit() {
+export function cancel_inline_edit(render = true) {
   editing_idx = null;
   draft_encounter = null;
-  render_encounters();
+  if (render) render_encounters();
 }
 
 function save_inline_encounter(p1_name, p2_name) {

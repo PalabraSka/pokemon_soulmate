@@ -315,11 +315,16 @@ function build_team_card(team, current_run) {
   // Left: Player names
   const labels_col = document.createElement("div");
   labels_col.className = "team_labels_col";
-  labels_col.innerHTML = `
-    <span class="team_player_name">${current_run.player_1}</span>
-    <span class="team_link_divider">LINK</span>
-    <span class="team_player_name">${current_run.player_2}</span>
-  `;
+  const player_1_name = document.createElement("span");
+  player_1_name.className = "team_player_name";
+  player_1_name.textContent = current_run.player_1;
+  const link_label = document.createElement("span");
+  link_label.className = "team_link_divider";
+  link_label.textContent = "LINK";
+  const player_2_name = document.createElement("span");
+  player_2_name.className = "team_player_name";
+  player_2_name.textContent = current_run.player_2;
+  labels_col.append(player_1_name, link_label, player_2_name);
   card.appendChild(labels_col);
 
   // Center: Linked Pokémon pairs
@@ -360,15 +365,20 @@ function build_team_card(team, current_run) {
   const { types, summary: p1_def } = analyze_player_defenses(p1_team, current_run.pokedex_key);
   const { summary: p2_def } = analyze_player_defenses(p2_team, current_run.pokedex_key);
 
-  right_info.innerHTML = `
-    <div class="coverage_row" title="${current_run.player_1}'s unresisted & neutral types">
-      ${format_unresisted_list(types, p1_def)}
-    </div>
-    <div class="coverage_divider"></div>
-    <div class="coverage_row" title="${current_run.player_2}'s unresisted & neutral types">
-      ${format_unresisted_list(types, p2_def)}
-    </div>
-  `;
+  const player_1_coverage = document.createElement("div");
+  player_1_coverage.className = "coverage_row";
+  player_1_coverage.title = `${current_run.player_1}'s unresisted & neutral types`;
+  player_1_coverage.innerHTML = format_unresisted_list(types, p1_def);
+
+  const divider = document.createElement("div");
+  divider.className = "coverage_divider";
+
+  const player_2_coverage = document.createElement("div");
+  player_2_coverage.className = "coverage_row";
+  player_2_coverage.title = `${current_run.player_2}'s unresisted & neutral types`;
+  player_2_coverage.innerHTML = format_unresisted_list(types, p2_def);
+
+  right_info.append(player_1_coverage, divider, player_2_coverage);
 
   card.appendChild(right_info);
   return card;
