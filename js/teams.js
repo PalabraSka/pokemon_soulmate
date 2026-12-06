@@ -260,6 +260,17 @@ export function render_teams() {
     grouped[team.length - 1].push(team);
   }
 
+  const alive_encounter_positions = new Map();
+  current_run.encounters.forEach((encounter, idx) => {
+    if (encounter.alive) alive_encounter_positions.set(idx, alive_encounter_positions.size);
+  });
+  for (let size_idx = 1; size_idx < grouped.length; size_idx += 1) {
+    grouped[size_idx] = grouped[size_idx].map(team => ({
+      id: get_team_id(team, alive_encounter_positions),
+      team
+    }));
+  }
+
   grouped.forEach((teams_of_size, size_idx) => {
     if (size_idx === 0) return; // Ignore Teams of 1
     const container = teams_div_array[size_idx];
@@ -286,8 +297,8 @@ export function render_teams() {
 
     const render_next_batch = () => {
       const slice = teams_of_size.slice(rendered_count, rendered_count + BATCH_SIZE);
-      slice.forEach(team => {
-        container.appendChild(build_team_card(team, current_run));
+      slice.forEach(({ id, team }) => {
+        container.appendChild(build_team_card(team, current_run, id));
       });
       rendered_count += slice.length;
 
@@ -308,13 +319,17 @@ export function render_teams() {
   });
 }
 
-function build_team_card(team, current_run) {
+function build_team_card(team, current_run, team_id) {
   const card = document.createElement("div");
   card.className = "team_";
 
   // Left: Player names
   const labels_col = document.createElement("div");
   labels_col.className = "team_labels_col";
+  const team_id_label = document.createElement("span");
+  team_id_label.className = "team_id";
+  team_id_label.textContent = `#${team_id}`;
+  team_id_label.title = `Team ID ${team_id}`;
   const player_1_name = document.createElement("span");
   player_1_name.className = "team_player_name";
   player_1_name.textContent = current_run.player_1;
@@ -325,7 +340,7 @@ function build_team_card(team, current_run) {
   player_2_name.className = "team_player_name";
   player_2_name.textContent = current_run.player_2;
   labels_col.append(player_1_name, link_label, player_2_name);
-  card.appendChild(labels_col);
+  card.append(team_id_label, labels_col);
 
   // Center: Linked Pokémon pairs
   const pairs_row = document.createElement("div");
@@ -382,6 +397,43 @@ function build_team_card(team, current_run) {
 
   card.appendChild(right_info);
   return card;
+}
+
+function get_team_id(team, encounter_positions) {
+  const team_size = team.length;
+  const encounter_count = encounter_positions.size;
+  let rank = 0;
+  let previous_position = -1;
+
+  team.forEach((encounter_idx, team_position) => {
+    const position = encounter_positions.get(encounter_idx);
+    if (position === undefined) {
+      throw new Error(`Team references inactive encounter ${encounter_idx}.`);
+    }
+
+    for (let candidate = previous_position + 1; candidate < position; candidate += 1) {
+      rank += count_combinations(
+        encounter_count - candidate - 1,
+        team_size - team_position - 1
+      );
+    }
+    previous_position = position;
+  });
+
+  let size_offset = 0;
+  for (let size = TEAM_SIZE_MAX; size > team_size; size -= 1) {
+    size_offset += count_combinations(encounter_count, size);
+  }
+  return size_offset + rank + 1;
+}
+
+function count_combinations(total, selected) {
+  if (selected < 0 || selected > total) return 0;
+  let count = 1;
+  for (let idx = 1; idx <= selected; idx += 1) {
+    count = count * (total - idx + 1) / idx;
+  }
+  return Math.round(count);
 }
 
 function format_unresisted_list(types, def_summary) {
