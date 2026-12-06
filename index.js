@@ -80,7 +80,7 @@ async function render_live_run(initial = false) {
   tab_encounters.disabled = false;
   tab_teams.disabled = false;
   load_menu();
-  render_encounters();
+  render_encounters(null, true);
   render_teams();
   render_manage_runs();
   if (initial) tab_encounters.click();

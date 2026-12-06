@@ -9,11 +9,38 @@ const encounters_pokemons_datalist = document.getElementById("encounters_pokemon
 
 let editing_idx = null; // Index de la carte en cours d'édition (-1 pour une nouvelle rencontre)
 let draft_encounter = null;
+const draft_encounter_changes = new Set();
+const inline_editor_sync = new WeakMap();
 
-export function render_encounters(animation_target = null) {
-  encounters_div.innerHTML = "";
+export function render_encounters(animation_target = null, preserve_editor = false) {
   const current_run = state.runs[state.current_run_id];
-  if (!current_run) return;
+  if (!current_run) {
+    encounters_div.innerHTML = "";
+    return;
+  }
+
+  const existing_editor = preserve_editor
+    ? encounters_div.querySelector(".encounter_editing")
+    : null;
+  if (existing_editor && editing_idx >= 0) {
+    const latest_encounter = current_run.encounters[editing_idx];
+    if (latest_encounter) {
+      ["location", "name", "pokemon_1", "pokemon_2", "alive"].forEach(field => {
+        if (!draft_encounter_changes.has(field)) {
+          draft_encounter[field] = latest_encounter[field];
+        }
+      });
+    }
+  }
+
+  if (existing_editor) {
+    inline_editor_sync.get(existing_editor)?.();
+    Array.from(encounters_div.children)
+      .filter(child => child !== existing_editor)
+      .forEach(child => child.remove());
+  } else {
+    encounters_div.innerHTML = "";
+  }
 
   encounters_pokemons_datalist.innerHTML = "";
   state.pokemon_pool = [];
@@ -32,17 +59,21 @@ export function render_encounters(animation_target = null) {
       });
     }
 
-    // Si cette carte est celle en cours d'édition, on affiche le formulaire en ligne
-    if (editing_idx === idx) {
-      encounters_div.appendChild(build_inline_editor(draft_encounter));
+    if (editing_idx === idx && existing_editor) return;
+
+    const item = editing_idx === idx
+      ? build_inline_editor(draft_encounter)
+      : build_encounter_card(enc, idx, animation_target);
+    if (existing_editor && (editing_idx === -1 || idx < editing_idx)) {
+      encounters_div.insertBefore(item, existing_editor);
     } else {
-      encounters_div.appendChild(build_encounter_card(enc, idx, animation_target));
+      encounters_div.appendChild(item);
     }
   });
 
   // Tout en bas de la liste (en dehors de la boucle) : éditeur si nouvelle rencontre, sinon carte vide
   if (editing_idx === -1) {
-    encounters_div.appendChild(build_inline_editor(draft_encounter));
+    if (!existing_editor) encounters_div.appendChild(build_inline_editor(draft_encounter));
   } else if (editing_idx === null) {
     const add_card = document.createElement("button");
     add_card.type = "button";
@@ -110,6 +141,7 @@ function build_inline_editor(draft_enc) {
   input_loc.placeholder = "Location (ex: Route 1)";
   input_loc.value = draft_enc.location;
   input_loc.className = "inline_input";
+  let location_datalist = null;
 
   const location_warning = document.createElement("span");
   location_warning.className = "location_warning";
@@ -129,14 +161,17 @@ function build_inline_editor(draft_enc) {
   input_name.placeholder = "Nickname";
   input_name.value = draft_enc.name;
   input_name.className = "inline_input";
-  input_name.addEventListener("input", () => { draft_enc.name = input_name.value; });
+  input_name.addEventListener("input", () => {
+    draft_encounter_changes.add("name");
+    draft_enc.name = input_name.value;
+  });
 
   if (run.game_key !== "free-run") {
-    const location_list = document.createElement("datalist");
-    location_list.id = "encounter_locations_datalist";
-    input_loc.setAttribute("list", location_list.id);
-    fill_location_datalist(location_list, draft_enc.idx);
-    infos.append(input_loc, location_list, location_warning, input_name);
+    location_datalist = document.createElement("datalist");
+    location_datalist.id = "encounter_locations_datalist";
+    input_loc.setAttribute("list", location_datalist.id);
+    fill_location_datalist(location_datalist, draft_enc.idx);
+    infos.append(input_loc, location_datalist, location_warning, input_name);
   } else {
     infos.append(input_loc, input_name);
   }
@@ -155,6 +190,7 @@ function build_inline_editor(draft_enc) {
     location_warning.hidden = !is_unlisted;
   };
   input_loc.addEventListener("input", () => {
+    draft_encounter_changes.add("location");
     draft_enc.location = input_loc.value;
     update_location_warning();
     refresh_pokemon_options();
@@ -177,6 +213,17 @@ function build_inline_editor(draft_enc) {
 
   div_buttons.append(btn_save, btn_cancel);
   container.append(infos, slot1.element, slot2.element, div_buttons);
+  inline_editor_sync.set(container, () => {
+    if (!draft_encounter_changes.has("location")) {
+      input_loc.value = draft_enc.location;
+      update_location_warning();
+    }
+    if (!draft_encounter_changes.has("name")) input_name.value = draft_enc.name;
+    if (!draft_encounter_changes.has("pokemon_1")) slot1.sync_value();
+    if (!draft_encounter_changes.has("pokemon_2")) slot2.sync_value();
+    if (location_datalist) fill_location_datalist(location_datalist, draft_enc.idx);
+    refresh_pokemon_options();
+  });
   if (run.game_key !== "free-run") attach_searchable_dropdown(input_loc);
   attach_searchable_dropdown(slot1.input);
   attach_searchable_dropdown(slot2.input);
@@ -185,6 +232,7 @@ function build_inline_editor(draft_enc) {
 
 function build_pokemon_editor_slot(slot_num, draft_enc, on_pokemon_change) {
   const pkmn_idx = slot_num === 1 ? draft_enc.pokemon_1 : draft_enc.pokemon_2;
+  const pokemon_field = slot_num === 1 ? "pokemon_1" : "pokemon_2";
   const initial_pkmn = pkmn_idx !== null && pkmn_idx >= 0 ? state.pokedex[pkmn_idx] : null;
 
   const wrapper = document.createElement("div");
@@ -221,6 +269,7 @@ function build_pokemon_editor_slot(slot_num, draft_enc, on_pokemon_change) {
   input.className = "inline_input inline_pkmn_input";
 
   input.addEventListener("input", () => {
+    draft_encounter_changes.add(pokemon_field);
     const p = get_pokemon_data(input.value);
     if (p) {
       img.src = p.sprite;
@@ -232,10 +281,19 @@ function build_pokemon_editor_slot(slot_num, draft_enc, on_pokemon_change) {
     }
   });
 
+  const sync_value = () => {
+    const pokemon_idx = slot_num === 1 ? draft_enc.pokemon_1 : draft_enc.pokemon_2;
+    const pokemon = pokemon_idx !== null && pokemon_idx >= 0 ? state.pokedex[pokemon_idx] : null;
+    input.value = pokemon ? pokemon.name : "";
+    img.src = pokemon ? pokemon.sprite : SPRITE_UNKNOWN;
+    t1.src = `${TYPES_LOCATION}${pokemon ? pokemon.type1 : TYPE_UNKNOWN}${TYPES_FORMAT}`;
+    t2.src = `${TYPES_LOCATION}${pokemon && pokemon.type2 ? pokemon.type2 : TYPE_UNKNOWN}${TYPES_FORMAT}`;
+  };
+
   wrapper.append(preview_row, input, datalist);
   const refresh_options = () => fill_pokemon_datalist(datalist, slot_num, draft_enc);
   refresh_options();
-  return { element: wrapper, input, refresh_options };
+  return { element: wrapper, input, refresh_options, sync_value };
 }
 
 function fill_location_datalist(datalist, exclude_encounter_idx) {
@@ -418,6 +476,7 @@ function open_evolution_picker(anchor_btn, evolutions, on_select) {
 
 export function start_inline_edit(idx = -1) {
   editing_idx = idx;
+  draft_encounter_changes.clear();
 
   if (idx < 0) {
     draft_encounter = { ...encounter_template, pokemon_1: null, pokemon_2: null };
@@ -435,6 +494,7 @@ export function start_inline_edit(idx = -1) {
 export function cancel_inline_edit(render = true) {
   editing_idx = null;
   draft_encounter = null;
+  draft_encounter_changes.clear();
   if (render) render_encounters();
 }
 
@@ -454,9 +514,14 @@ function save_inline_encounter(p1_name, p2_name) {
     obj.idx = encounters.length;
     encounters.push(obj);
   } else {
-    encounters[obj.idx] = obj;
+    const updated_encounter = { ...encounters[obj.idx] };
+    draft_encounter_changes.forEach(field => {
+      updated_encounter[field] = obj[field];
+    });
+    encounters[obj.idx] = updated_encounter;
   }
 
+  draft_encounter_changes.clear();
   editing_idx = null;
   draft_encounter = null;
   update_teams(obj.idx, is_new);
