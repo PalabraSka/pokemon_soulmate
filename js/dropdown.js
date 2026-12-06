@@ -15,11 +15,24 @@ export function attach_searchable_dropdown(input) {
   const menu = document.createElement("div");
   menu.className = "custom_dropdown_menu";
   document.body.appendChild(menu);
+  let visible_options = [];
 
   const position_menu = () => {
     const rect = input.getBoundingClientRect();
+    const gap = 4;
+    const space_below = Math.max(0, window.innerHeight - rect.bottom - gap);
+    const space_above = Math.max(0, rect.top - gap);
+
+    menu.style.maxHeight = "216px";
+    const menu_height = menu.getBoundingClientRect().height;
+    const opens_above = menu_height > space_below && space_above > space_below;
+    const available_space = opens_above ? space_above : space_below;
+    menu.style.maxHeight = `${available_space}px`;
+
     menu.style.left = `${rect.left}px`;
-    menu.style.top = `${rect.bottom + 4}px`;
+    menu.style.top = opens_above
+      ? `${rect.top - gap - menu.getBoundingClientRect().height}px`
+      : `${rect.bottom + gap}px`;
     menu.style.width = `${rect.width}px`;
   };
 
@@ -39,18 +52,19 @@ export function attach_searchable_dropdown(input) {
 
     menu.innerHTML = "";
     if (filtered.length === 0) {
+      visible_options = [];
       menu.style.display = "none";
       return;
     }
 
-    const visible = [
+    visible_options = [
       ...filtered.filter(item => !item.is_dupe && !item.muted),
       ...filtered.filter(item => !item.is_dupe && item.muted),
       ...filtered.filter(item => item.is_dupe && !item.muted),
       ...filtered.filter(item => item.is_dupe && item.muted)
     ].slice(0, 60);
 
-    visible.forEach(itemData => {
+    visible_options.forEach(itemData => {
       const item = document.createElement("div");
       item.className = "custom_dropdown_item";
       if (itemData.badge) item.classList.add("item_dupe");
@@ -79,21 +93,35 @@ export function attach_searchable_dropdown(input) {
 
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
-        input.value = itemData.value;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        menu.style.display = "none";
+        select_option(itemData);
       });
 
       menu.appendChild(item);
     });
 
-    position_menu();
     menu.style.display = "block";
+    position_menu();
+  };
+
+  const select_option = (itemData) => {
+    input.value = itemData.value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    menu.style.display = "none";
   };
 
   input.addEventListener("focus", () => render_options(""));
   input.addEventListener("click", () => render_options(""));
   input.addEventListener("input", () => render_options(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const query = input.value.trim().toLowerCase();
+    if (!query) return;
+
+    const best_match = visible_options.find(item => item.value.toLowerCase() === query) ||
+      visible_options.find(item => item.value.toLowerCase().startsWith(query)) ||
+      visible_options[0];
+    if (best_match) select_option(best_match);
+  });
 
   input.addEventListener("blur", () => {
     setTimeout(() => { menu.style.display = "none"; }, 150);
