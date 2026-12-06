@@ -3,6 +3,7 @@ import { save_data } from './storage.js';
 import { get_pokemon_data, is_pokemon_dupe, check_encounter_location, check_encounter_name, is_encounter_valid, get_available_evolutions } from './rules.js';
 import { update_teams, render_teams } from './teams.js';
 import { attach_searchable_dropdown } from './dropdown.js';
+import { normalize_text } from './utils.js';
 
 const encounters_div = document.getElementById("encounters_div");
 const encounters_pokemons_datalist = document.getElementById("encounters_pokemons_datalist");
@@ -61,24 +62,24 @@ export function render_encounters(animation_target = null, preserve_editor = fal
 
   const species_names = new Map();
   state.pokedex.forEach(pokemon => {
-    const species = pokemon.species?.toLowerCase();
+    const species = pokemon.species ? normalize_text(pokemon.species) : "";
     if (!species) return;
     if (!species_names.has(species)) species_names.set(species, []);
-    species_names.get(species).push(pokemon.name.toLowerCase());
+    species_names.get(species).push(normalize_text(pokemon.name));
   });
 
-  const query = document.getElementById("encounter_search").value.trim().toLowerCase();
+  const query = normalize_text(document.getElementById("encounter_search").value);
   const ordered_encounters = current_run.encounters
     .map((enc, idx) => ({ enc, idx }))
     .reverse()
     .filter(({ enc, idx }) => {
       if (!query || idx === editing_idx) return true;
-      const search_terms = [enc.location.toLowerCase()];
+      const search_terms = [normalize_text(enc.location), normalize_text(enc.name)];
       [enc.pokemon_1, enc.pokemon_2].forEach(pokemon_idx => {
         const pokemon = state.pokedex[pokemon_idx];
         if (!pokemon) return;
-        search_terms.push(pokemon.name.toLowerCase());
-        search_terms.push(...(species_names.get(pokemon.species?.toLowerCase()) || []));
+        search_terms.push(normalize_text(pokemon.name));
+        search_terms.push(...(species_names.get(pokemon.species ? normalize_text(pokemon.species) : "") || []));
       });
       return search_terms.some(term => term.includes(query));
     });
@@ -348,16 +349,16 @@ function fill_location_datalist(datalist, exclude_encounter_idx) {
   datalist.replaceChildren();
   const used_locations = new Set(run.encounters
     .filter((enc, idx) => idx !== exclude_encounter_idx)
-    .map(enc => enc.location));
+    .map(enc => normalize_text(enc.location)));
   [...locations_by_name.keys()]
     .sort((a, b) =>
-      Number(used_locations.has(a)) - Number(used_locations.has(b)) ||
+      Number(used_locations.has(normalize_text(a))) - Number(used_locations.has(normalize_text(b))) ||
       a.localeCompare(b)
     )
     .forEach(location_name => {
       const option = document.createElement("option");
       option.value = location_name;
-      if (used_locations.has(location_name)) option.dataset.badge = "DONE";
+      if (used_locations.has(normalize_text(location_name))) option.dataset.badge = "DONE";
       datalist.appendChild(option);
     });
 }
@@ -366,7 +367,10 @@ function fill_pokemon_datalist(datalist, slot_num, draft_enc) {
   const run = state.runs[state.current_run_id];
   const version = slot_num === 1 ? run.player_1_version : run.player_2_version;
   const is_game_run = run.game_key !== "free-run";
-  const location = state.games[version]?.locations?.find(item => item.name === draft_enc.location);
+  const normalized_location = normalize_text(draft_enc.location);
+  const location = state.games[version]?.locations?.find(item =>
+    normalize_text(item.name) === normalized_location
+  );
   const available_names = !is_game_run || run.rules?.random_encounters || !draft_enc.location || !location
     ? null
     : new Set(location?.encounters || []);
@@ -523,10 +527,6 @@ export function start_inline_edit(idx = -1) {
     draft_encounter = { ...state.runs[state.current_run_id].encounters[idx] };
   }
   render_encounters();
-
-  if (idx === -1 && encounters_div.lastElementChild) {
-    encounters_div.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
 }
 
 
@@ -540,6 +540,7 @@ export function cancel_inline_edit(render = true) {
 function save_inline_encounter(p1_name, p2_name) {
   const obj = draft_encounter;
   if (!obj.location.trim()) return alert("Must enter a location name !");
+  obj.location = find_run_location(obj.location)?.name || obj.location;
   if (!check_encounter_location(obj)) return alert("You need to choose a unique location !");
   if (obj.name && !check_encounter_name(obj)) return alert("You need to choose a unique nickname !");
   if (!get_pokemon_data(p1_name)) return alert("Pokemon 1 isn't in the dex !");
@@ -572,9 +573,15 @@ function save_inline_encounter(p1_name, p2_name) {
 function is_valid_run_location(location_name) {
   const run = state.runs[state.current_run_id];
   if (run.game_key === "free-run") return true;
-  return [run.player_1_version, run.player_2_version].some(version =>
-    state.games[version]?.locations?.some(location => location.name === location_name)
-  );
+  return Boolean(find_run_location(location_name));
+}
+
+function find_run_location(location_name) {
+  const run = state.runs[state.current_run_id];
+  const normalized_location = normalize_text(location_name);
+  return [run.player_1_version, run.player_2_version]
+    .flatMap(version => state.games[version]?.locations || [])
+    .find(location => normalize_text(location.name) === normalized_location) || null;
 }
 
 export function toggle_encounter_state(idx) {

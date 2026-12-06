@@ -1,3 +1,5 @@
+import { normalize_text } from './utils.js';
+
 export function attach_searchable_dropdown(input) {
   if (!input || input.dataset.dropdownAttached) return;
   const list_id = input.getAttribute("list");
@@ -37,17 +39,17 @@ export function attach_searchable_dropdown(input) {
   };
 
   const render_options = (filter_text = "") => {
-      const query = filter_text.trim().toLowerCase();
-      const options = Array.from(datalist.options).map(opt => ({
-        value: opt.value,
-        icon: opt.dataset.icon || "",
-        badge: opt.dataset.badge || "",
-        is_dupe: opt.dataset.badge === "DUPE",
-        muted: opt.dataset.muted === "true"
-      }));
+    const query = normalize_text(filter_text);
+    const options = Array.from(datalist.options).map(opt => ({
+      value: opt.value,
+      icon: opt.dataset.icon || "",
+      badge: opt.dataset.badge || "",
+      is_dupe: opt.dataset.badge === "DUPE",
+      muted: opt.dataset.muted === "true"
+    }));
 
     const filtered = query
-      ? options.filter(item => item.value.toLowerCase().includes(query))
+      ? options.filter(item => normalize_text(item.value).includes(query))
       : options;
 
     menu.innerHTML = "";
@@ -114,11 +116,11 @@ export function attach_searchable_dropdown(input) {
   input.addEventListener("input", () => render_options(input.value));
   input.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
-    const query = input.value.trim().toLowerCase();
+    const query = normalize_text(input.value);
     if (!query) return;
 
-    const best_match = visible_options.find(item => item.value.toLowerCase() === query) ||
-      visible_options.find(item => item.value.toLowerCase().startsWith(query)) ||
+    const best_match = visible_options.find(item => normalize_text(item.value) === query) ||
+      visible_options.find(item => normalize_text(item.value).startsWith(query)) ||
       visible_options[0];
     if (best_match) select_option(best_match);
   });

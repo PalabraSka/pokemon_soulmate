@@ -1,11 +1,13 @@
 import { state, GENERATIONS_ARRAY } from './state.js';
+import { normalize_text } from './utils.js';
 
 export function get_generation_index(generation) {
   return GENERATIONS_ARRAY.indexOf(generation);
 }
 
 export function get_pokemon_data(name) {
-  return state.pokedex.find(p => p.name === name) || null;
+  const normalized_name = normalize_text(name);
+  return state.pokedex.find(p => normalize_text(p.name) === normalized_name) || null;
 }
 
 export function is_pokemon_dupe(pokemon_, player_num, encounter_idx = -1) {
@@ -57,12 +59,18 @@ export function is_encounter_valid(encounter) {
 
 export function check_encounter_location(encounter) {
   const encounters = state.runs[state.current_run_id].encounters;
-  return !encounters.some((enc, i) => encounter.idx !== i && encounter.location === enc.location);
+  const location = normalize_text(encounter.location);
+  return !encounters.some((enc, i) =>
+    encounter.idx !== i && normalize_text(enc.location) === location
+  );
 }
 
 export function check_encounter_name(encounter) {
   const encounters = state.runs[state.current_run_id].encounters;
-  return !encounters.some((enc, i) => encounter.idx !== i && encounter.name === enc.name);
+  const name = normalize_text(encounter.name);
+  return !encounters.some((enc, i) =>
+    encounter.idx !== i && normalize_text(enc.name) === name
+  );
 }
 
 export function is_team_legal(team) {
