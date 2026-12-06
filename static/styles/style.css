@@ -1127,25 +1127,14 @@ select:focus {
 }
 
 /* Onglet Encounters (Cartes & Édition en ligne) */
-#new_encounter_button {
+#encounter_search {
     display: block;
-    display: none;
     width: 100%;
-    max-width: 320px;
-    margin: 0.5rem auto 2rem auto; /* 2rem d'espace en bas pour le détacher de la liste */
-    padding: 12px 16px;
-    background-color: var(--accent-red);
-    border-color: var(--accent-red);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    box-shadow: 0 4px 10px rgba(239, 83, 80, 0.3);
+    max-width: 760px;
+    margin: 0 auto 12px;
 }
 
-#new_encounter_button:hover {
-    background-color: var(--accent-red-hover);
-}
-
-/* Hollow Dashed "+ New Encounter" Card anchored at the bottom of the list */
+/* Hollow dashed "+ New Encounter" card */
 .encounter_add_card {
     display: flex;
     align-items: center;
@@ -1175,6 +1164,13 @@ select:focus {
 .encounter_add_plus {
     font-size: 0.9rem;
     color: var(--accent-red);
+}
+
+.encounter_search_empty {
+    width: 100%;
+    max-width: 760px;
+    color: var(--text-muted);
+    text-align: center;
 }
 
 

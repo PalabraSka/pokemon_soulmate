@@ -46,7 +46,6 @@ export function render_encounters(animation_target = null, preserve_editor = fal
   state.pokemon_pool = [];
 
   current_run.encounters.forEach((enc, idx) => {
-    // Remplissage du pool pour les filtres d'équipe si vivant
     if (enc.alive) {
       const p1 = state.pokedex[enc.pokemon_1];
       const p2 = state.pokedex[enc.pokemon_2];
@@ -58,31 +57,71 @@ export function render_encounters(animation_target = null, preserve_editor = fal
         state.pokemon_pool.push(p.index);
       });
     }
-
-    if (editing_idx === idx && existing_editor) return;
-
-    const item = editing_idx === idx
-      ? build_inline_editor(draft_encounter)
-      : build_encounter_card(enc, idx, animation_target);
-    if (existing_editor && (editing_idx === -1 || idx < editing_idx)) {
-      encounters_div.insertBefore(item, existing_editor);
-    } else {
-      encounters_div.appendChild(item);
-    }
   });
 
-  // Tout en bas de la liste (en dehors de la boucle) : éditeur si nouvelle rencontre, sinon carte vide
+  const species_names = new Map();
+  state.pokedex.forEach(pokemon => {
+    const species = pokemon.species?.toLowerCase();
+    if (!species) return;
+    if (!species_names.has(species)) species_names.set(species, []);
+    species_names.get(species).push(pokemon.name.toLowerCase());
+  });
+
+  const query = document.getElementById("encounter_search").value.trim().toLowerCase();
+  const ordered_encounters = current_run.encounters
+    .map((enc, idx) => ({ enc, idx }))
+    .reverse()
+    .filter(({ enc, idx }) => {
+      if (!query || idx === editing_idx) return true;
+      const search_terms = [enc.location.toLowerCase()];
+      [enc.pokemon_1, enc.pokemon_2].forEach(pokemon_idx => {
+        const pokemon = state.pokedex[pokemon_idx];
+        if (!pokemon) return;
+        search_terms.push(pokemon.name.toLowerCase());
+        search_terms.push(...(species_names.get(pokemon.species?.toLowerCase()) || []));
+      });
+      return search_terms.some(term => term.includes(query));
+    });
+
+  const rendered_items = ordered_encounters.map(({ enc, idx }) => {
+    if (idx === editing_idx && existing_editor) return existing_editor;
+    return idx === editing_idx
+      ? build_inline_editor(draft_encounter)
+      : build_encounter_card(enc, idx, animation_target);
+  });
+
   if (editing_idx === -1) {
-    if (!existing_editor) encounters_div.appendChild(build_inline_editor(draft_encounter));
+    rendered_items.unshift(existing_editor || build_inline_editor(draft_encounter));
   } else if (editing_idx === null) {
     const add_card = document.createElement("button");
     add_card.type = "button";
     add_card.className = "encounter_add_card";
     add_card.innerHTML = `<span class="encounter_add_plus">+</span> New Encounter`;
     add_card.onclick = () => start_inline_edit(-1);
-    encounters_div.appendChild(add_card);
+    rendered_items.unshift(add_card);
+  }
+
+  if (query && ordered_encounters.length === 0) {
+    const empty_message = document.createElement("p");
+    empty_message.className = "encounter_search_empty";
+    empty_message.textContent = "No encounters match your search.";
+    rendered_items.push(empty_message);
+  }
+
+  if (existing_editor) {
+    const editor_position = rendered_items.indexOf(existing_editor);
+    rendered_items.slice(0, editor_position)
+      .forEach(item => encounters_div.insertBefore(item, existing_editor));
+    rendered_items.slice(editor_position + 1)
+      .forEach(item => encounters_div.appendChild(item));
+  } else {
+    encounters_div.replaceChildren(...rendered_items);
   }
 }
+
+document.getElementById("encounter_search").addEventListener("input", () => {
+  render_encounters(null, true);
+});
 
 // Carte d'affichage normal
 function build_encounter_card(enc, idx, animation_target) {
